@@ -354,41 +354,19 @@
     opacity:.5;color:#d9ecf8;border:1px solid var(--line);background:var(--glass);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
   #adminBtn:active{opacity:.9}
-  body.overlay-on #topbar{visibility:hidden}
+  .topLeft{display:flex;align-items:center;gap:6px;min-width:0;pointer-events:none}
+  .topLeft > *{pointer-events:auto}
+  #mapBackBtn{display:none;flex:none;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
+    background:var(--glass);border:1px solid rgba(103,232,249,.6);color:#fff;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
+    padding:9px 12px;border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  #mapBackBtn .ic{font-size:15px;line-height:1}
+  #mapBackBtn:active{transform:scale(.96)}
+  body.view-ar #mapBackBtn{display:flex}
+  body.view-ar .brand{display:none}
+  body.view-map #camBtn{display:none}
 
   /* ---------- 가상 위치 프리셋: 시뮬레이션 모드에서만 ---------- */
   body.cam-on #locPresets{display:none}
-
-  /* ---------- start overlay ---------- */
-  #startOverlay{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;
-    padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;
-    background:
-      radial-gradient(120% 70% at 50% 0%, rgba(14,116,144,.42), transparent 60%),
-      radial-gradient(90% 60% at 50% 100%, rgba(251,146,60,.14), transparent 62%),
-      linear-gradient(180deg, #04101a 0%, #061826 48%, #04101a 100%)}
-  body.overlay-on #startOverlay{display:flex}
-  #startOverlay .startCard{width:min(100%,360px);display:flex;flex-direction:column;align-items:center}
-  .startLogo{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;margin-bottom:16px;
-    background:linear-gradient(150deg, rgba(34,211,238,.22), rgba(8,145,178,.14));border:1px solid rgba(103,232,249,.5);
-    box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 40px rgba(34,211,238,.18)}
-  .startLogo svg{width:42px;height:42px}
-  .startEyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;color:#9fe9f7}
-  #startOverlay h2{margin:8px 0 0;font-size:24px;line-height:1.3;letter-spacing:-.03em;font-weight:800;color:#fff}
-  #startOverlay .startDesc{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#b9cee0;word-break:keep-all}
-  #startBtn{margin-top:26px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;
-    background:linear-gradient(135deg,#0e7490,#0891b2);border:1px solid rgba(103,232,249,.7);color:#fff;
-    font-size:17px;font-weight:800;letter-spacing:-.02em;padding:18px 20px;border-radius:18px;
-    box-shadow:0 16px 36px rgba(8,145,178,.45);transition:transform .12s, opacity .2s}
-  #startBtn:active{transform:scale(.98)}
-  #startBtn[disabled]{opacity:.72;cursor:default}
-  #startStatus{margin-top:10px;min-height:16px;font-size:11.5px;font-weight:700;color:#8fe9f7}
-  #startStatus.warn{color:#ffd7b3}
-  #simLink{margin-top:12px;border:0;background:transparent;color:#a8bccf;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px}
-  #startOverlay .startFine{margin:16px 0 0;font-size:10.5px;line-height:1.55;color:#7f97ab}
-  #startAdminBtn{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;cursor:pointer;
-    display:grid;place-items:center;font-size:14px;opacity:.42;color:#d9ecf8;
-    border:1px solid rgba(255,255,255,.16);background:rgba(7,18,30,.5)}
-  #startAdminBtn:active{opacity:.8}
 
   /* ---------- admin sheet (현장 GPS 좌표 찍기) ---------- */
   #adminBackdrop{position:absolute;inset:0;z-index:70;background:rgba(2,8,14,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -438,18 +416,140 @@
   .adminManualHint{margin:0;font-size:10.5px;line-height:1.5;color:#9db4c8}
   .adminManualHint.warn{color:#ffd7b3}
 
+  /* ---------- views: 첫 화면 지도 / AR ---------- */
+  body.view-ar #mapView{display:none}
+  body.view-map #stage,body.view-map #banner,body.view-map #tabs,body.view-map #chipsRow,body.view-map #radarBox,
+  body.view-map #infoBtn,body.view-map #destBanner,body.view-map #dragHint,body.view-map #footer,body.view-map #indoorPanel{display:none!important}
+  body.view-map #toast{bottom:244px}
+
+  /* ---------- 수련원 전체 지도 (첫 화면) ---------- */
+  #mapView{position:absolute;inset:0;z-index:3;display:none;overflow:hidden;
+    background:radial-gradient(140% 90% at 50% 32%, #0f2537 0%, #081928 55%, #050f1a 100%)}
+  body.view-map #mapView{display:block}
+  #mapViewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+  #mapViewport.dragging{cursor:grabbing}
+  #mapPlane{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+  #mapPlane svg{display:block;overflow:visible}
+  #mapOverlay{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+  .mapBld{fill:#234459;fill-opacity:.94;stroke:var(--accent,#22d3ee);stroke-width:1.3;stroke-opacity:.85}
+  .mapBld.zone{fill-opacity:.16;stroke-dasharray:5 4;stroke-width:1.6}
+  .mapBld.sel{fill:var(--accent);fill-opacity:.62;stroke-width:2.6;stroke-opacity:1}
+  #mapHead{position:absolute;top:56px;left:12px;right:12px;z-index:6;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+  #mapHead > *{pointer-events:auto}
+  .mhTitle{font-size:15.5px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.55);white-space:nowrap}
+  .mhTitle span{color:var(--cyan2)}
+  #mapLocChip{display:inline-flex;align-items:center;gap:5px;margin-top:5px;background:rgba(6,20,32,.8);border:1px solid rgba(96,165,250,.5);border-radius:999px;
+    padding:4px 9px;font-size:9.5px;font-weight:800;color:#dbeafe;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+  #mapLocChip .ldot{width:7px;height:7px;border-radius:50%;flex:none;background:#60a5fa;box-shadow:0 0 8px #60a5fa}
+  #mapLocChip.sim{border-color:rgba(255,255,255,.2);color:#c6d7e6}
+  #mapLocChip.sim .ldot{background:#94a3b8;box-shadow:none}
+  #mapInfoBtn{flex:none;width:32px;height:32px;border-radius:50%;cursor:pointer;border:1px solid var(--line);background:var(--glass);color:#d9ecf8;
+    font-size:13px;font-weight:800;font-family:Georgia,'Noto Serif CJK KR',serif;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+  #quickRow{position:absolute;top:120px;left:0;right:0;z-index:6;display:flex;gap:6px;padding:4px 12px 6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;
+    -webkit-mask-image:linear-gradient(to right, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%);
+            mask-image:linear-gradient(to right, transparent 0, #000 8px, #000 calc(100% - 14px), transparent 100%)}
+  #quickRow::-webkit-scrollbar{display:none}
+  .qchip{flex:none;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;border:1px solid var(--line);background:var(--glass);color:#dbe9f4;
+    font-size:11.5px;font-weight:800;letter-spacing:-.01em;padding:8px 12px;border-radius:999px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:all .15s}
+  .qchip .cdot{width:7px;height:7px;border-radius:50%;background:var(--accent,var(--cyan));flex:none}
+  .qchip.on{background:linear-gradient(135deg, rgba(251,146,60,.32), rgba(251,146,60,.10));border-color:rgba(251,146,60,.85);color:#fff;box-shadow:0 4px 14px rgba(251,146,60,.24)}
+  .qchip.on .cdot{background:var(--orange)}
+  #mapCtrls{position:absolute;right:10px;top:198px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  #mapCtrls button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--glass);color:#eaf5fd;font-size:19px;font-weight:800;cursor:pointer;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.35);display:grid;place-items:center;line-height:1;padding:0}
+  #mapCtrls button:active{transform:scale(.95)}
+  #mapResetBtn{width:auto!important;height:32px!important;padding:0 11px!important;border-radius:999px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:-.01em}
+  #mapSide{position:absolute;left:12px;top:198px;z-index:7;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+  #mapCompass{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative}
+  #mapCompass::before{content:'';position:absolute;top:3px;left:50%;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid #fb923c}
+  #mapCompass b{font-size:10.5px;font-weight:800;color:#ffd7b3;margin-top:6px}
+  #mapScale{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:#cfe2f0;text-shadow:0 1px 3px rgba(0,0,0,.8);background:rgba(6,20,32,.55);padding:2px 6px;border-radius:7px}
+  #mapScaleBar{display:block;height:6px;border:1.5px solid #cfe2f0;border-top:0;box-sizing:border-box;min-width:8px}
+  .mapPin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;z-index:2;
+    font-family:inherit;transition:opacity .18s}
+  .mapPin .dot{position:absolute;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.22), rgba(7,20,33,.94) 72%);border:2px solid var(--accent,#22d3ee);
+    box-shadow:0 0 0 3px rgba(5,14,24,.55), 0 4px 12px rgba(0,0,0,.5), 0 0 12px var(--accent,#22d3ee);transition:transform .15s, border-color .15s, box-shadow .15s}
+  .mapPin .dot .ic{font-size:14px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+  .mapPin .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%, 15px);white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:-.02em;color:#eef7fd;
+    background:rgba(5,16,27,.84);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:2px 6px;line-height:1.35;pointer-events:none;
+    box-shadow:0 3px 8px rgba(0,0,0,.35)}
+  .mapPin.lp-t .lbl{transform:translate(-50%, calc(-100% - 15px))}
+  .mapPin.lp-r .lbl{left:calc(50% + 15px);transform:translate(0,-50%)}
+  .mapPin.lp-l .lbl{left:auto;right:calc(50% + 15px);transform:translate(0,-50%)}
+  .mapPin .ring{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fb923c;opacity:0;pointer-events:none}
+  .mapPin.sel{z-index:6}
+  .mapPin.sel .dot{border-color:#fb923c;background:radial-gradient(circle at 35% 30%, rgba(255,220,180,.5), rgba(70,32,8,.95) 72%);
+    box-shadow:0 0 0 3px rgba(251,146,60,.35), 0 0 18px rgba(251,146,60,.85)}
+  .mapPin.sel .ring{animation:pinRing 1.6s ease-out infinite}
+  @keyframes pinRing{0%{transform:scale(1);opacity:.85}100%{transform:scale(2.1);opacity:0}}
+  .mapPin.sel .lbl{background:linear-gradient(135deg,#fb923c,#f97316);border-color:rgba(255,255,255,.35);color:#1c0d02}
+  .mapPin.mini{width:24px;height:24px;margin:-12px 0 0 -12px}
+  .mapPin.mini .dot{width:22px;height:22px;border-width:1.8px}
+  .mapPin.mini .dot .ic{font-size:10px;font-weight:800;color:#eaf5fd;filter:none}
+  .mapPin.mini .lbl{display:none}
+  .mapPin.mini.sel .lbl{display:block;transform:translate(-50%, 20px)}
+  .mapPin.nolbl .lbl{display:none}
+  .mapPin.cluster .dot{width:32px;height:32px}
+  #mapMe{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}
+  #mapMe .meDot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#3b82f6;border:2.5px solid #fff;box-sizing:border-box;
+    box-shadow:0 0 0 3px rgba(59,130,246,.3), 0 0 16px rgba(59,130,246,.9)}
+  #mapMe .mePulse{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:rgba(59,130,246,.5);animation:mePulse 2.2s ease-out infinite}
+  @keyframes mePulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(3.6);opacity:0}}
+  .mapSpot{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+  .mapSpot span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.01em;color:#8fb2c8;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  #destCard{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:8px;
+    background:linear-gradient(172deg, rgba(13,32,50,.97), rgba(5,15,26,.98));border:1px solid rgba(103,232,249,.4);border-radius:22px;
+    padding:13px 14px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 46px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.07);
+    transform:translateY(calc(100% + 26px));opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .28s cubic-bezier(.2,.8,.25,1), opacity .2s, visibility .28s}
+  #destCard.show{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+  .dcHead{display:flex;align-items:center;gap:10px}
+  .dcIcon{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;font-size:21px;line-height:1;
+    background:rgba(34,211,238,.12);border:1px solid rgba(103,232,249,.42)}
+  .dcTitle{flex:1;min-width:0}
+  .dcName{font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcDesc{font-size:11px;font-weight:600;color:#a9c0d3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcClose{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#dbe9f4;font-size:12px;font-weight:800;cursor:pointer}
+  .dcMeta{display:flex;align-items:center;gap:8px;min-width:0}
+  .dcDist{font-size:22px;font-weight:800;color:#67e8f9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+  .dcDist small{font-size:12px;font-weight:800;margin-left:1px;color:#cfe2f0}
+  .dcWalk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#dbe9f4;white-space:nowrap}
+  .dcWalk b{color:#fff}
+  .dcFrom{margin-left:auto;font-size:9px;font-weight:700;color:#7f97ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .dcArBtn{margin-top:1px;width:100%;height:52px;border-radius:15px;border:1px solid rgba(253,186,116,.85);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(135deg,#fdba74 0%,#fb923c 40%,#f97316 100%);color:#1c0e02;font-size:16.5px;font-weight:800;letter-spacing:-.02em;
+    box-shadow:0 12px 28px rgba(249,115,22,.4), inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
+  .dcArBtn:active{transform:scale(.985)}
+  .dcArBtn .ic{font-size:17px;line-height:1}
+  .dcSimBtn{border:0;background:transparent;color:#a8bccf;font-size:11.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:3px 8px 2px;align-self:center}
+  #zoneRow{position:absolute;top:160px;left:0;right:0;z-index:6;display:flex;gap:6px;padding:0 12px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+  #zoneRow::-webkit-scrollbar{display:none}
+  .zchip{flex:none;height:27px;padding:0 11px;border-radius:999px;border:1px solid rgba(103,232,249,.3);background:rgba(6,20,33,.72);color:#bcd6e8;
+    font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
+  .zchip.on{background:rgba(34,211,238,.22);border-color:#67e8f9;color:#f0fbff}
+  .mapPin.sm{width:26px;height:26px;margin:-13px 0 0 -13px}
+  .mapPin.sm .dot{width:22px;height:22px;border-width:1.6px}
+  .mapPin.sm .dot .ic{font-size:11px}
+  #mapHint{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;white-space:nowrap;font-size:11px;font-weight:700;color:#b9d0e2;
+    background:rgba(6,18,30,.74);border:1px solid rgba(103,232,249,.28);border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);pointer-events:none;transition:opacity .2s}
+  body.map-selected #mapHint{opacity:0}
+  #mapView.zoomed #mapHint{opacity:0}
+
   @media (prefers-reduced-motion:reduce){
-    .scanLine,.inArrow .inner{animation:none}
+    .scanLine,.inArrow .inner,.mapPin.sel .ring,#mapMe .mePulse{animation:none}
   }
 </style>
 </head>
-<body class="tab-outdoor overlay-on">
+<body class="view-map tab-outdoor">
 <aside class="desk-side" aria-label="시제품 소개">
   <div class="eyebrow"><span class="live-dot"></span>WebAR PROTOTYPE · 단독 HTML · 외부 전송 0건</div>
   <h1>국립중앙청소년수련원<br><span>AR 이정표</span> 시제품</h1>
   <p>충남 천안 목천읍 수련원 캠퍼스에서 연수생이 대강당·식당·생활관·강의실을 찾아가는 실외·실내 WebAR 길안내 시제품입니다.</p>
   <ul>
-    <li><b>실외 AR</b> — 시뮬레이션 파노라마 또는 실제 카메라·GPS·방위 센서로 AR 이정표 카드, 레이더 미니맵, 바닥 3D 유도 화살표를 표시합니다.</li>
+    <li><b>전체 지도(첫 화면)</b> — 캠퍼스 전체 지도를 한눈에. 건물 핀·빠른 목적지 칩을 누르면 거리·도보 시간과 <b>[📷 AR로 길 찾기]</b> 카드가 올라옵니다.</li>
+    <li><b>실외 AR</b> — 실제 카메라·GPS·방위 센서 또는 시뮬레이션 파노라마로 AR 이정표 카드, 레이더 미니맵, 바닥 3D 유도 화살표를 표시합니다.</li>
     <li><b>실내 표지판 AR</b> — 3종 가상 표지판(층별 안내판·복도 갈림길·호실)을 인식하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
     <li><b>위치 프리셋</b> — 시뮬레이션 전용. 정문 주차장 / 본관 앞 광장 / 생활관 갈림길을 오가며 거리·방향이 실시간으로 다시 계산됩니다.</li>
   </ul>
@@ -477,15 +577,18 @@
   </div>
 
   <header id="topbar">
-    <div class="brand">
-      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="16" cy="16" r="14.5" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="1.4"/>
-        <path d="M16 5.5 21 16h-3.1l-1.9 9-1.9-9H11Z" fill="#67e8f9"/>
-        <circle cx="16" cy="16" r="2" fill="#07131d"/>
-      </svg>
-      <div>
-        <div class="t1">국립중앙청소년수련원</div>
-        <div class="t2"><em>AR</em> 이정표 <span style="font-weight:600;color:#a8bccf;font-size:9.5px">WebAR</span></div>
+    <div class="topLeft">
+      <button id="mapBackBtn" type="button" aria-label="전체 지도로 돌아가기" title="전체 지도로 돌아가기"><span class="ic" aria-hidden="true">🗺️</span>지도</button>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="16" r="14.5" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="1.4"/>
+          <path d="M16 5.5 21 16h-3.1l-1.9 9-1.9-9H11Z" fill="#67e8f9"/>
+          <circle cx="16" cy="16" r="2" fill="#07131d"/>
+        </svg>
+        <div>
+          <div class="t1">국립중앙청소년수련원</div>
+          <div class="t2"><em>AR</em> 이정표 <span style="font-weight:600;color:#a8bccf;font-size:9.5px">WebAR</span></div>
+        </div>
       </div>
     </div>
     <div class="topActions">
@@ -498,6 +601,54 @@
       <button id="adminBtn" type="button" aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
     </div>
   </header>
+
+  <!-- 첫 화면: 수련원 전체 지도 -->
+  <section id="mapView" aria-label="국립중앙청소년수련원 수련원 전체 지도">
+    <div id="mapViewport">
+      <div id="mapPlane"><svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g id="mapTerrain"></g><g id="mapBuildings"></g></svg></div>
+      <div id="mapOverlay">
+        <div id="mapMe" aria-hidden="true"><span class="mePulse"></span><span class="meDot"></span></div>
+        <div id="mapSpots" aria-hidden="true"></div>
+        <div id="mapPins"></div>
+      </div>
+    </div>
+    <div id="mapHead">
+      <div>
+        <div class="mhTitle">수련원 <span>전체 지도</span></div>
+        <div id="mapLocChip"><span class="ldot"></span><span id="mapLocText">현재 위치 확인 중…</span></div>
+      </div>
+      <button id="mapInfoBtn" type="button" aria-label="시제품 정보 및 좌표 출처">i</button>
+    </div>
+    <div id="quickRow" role="group" aria-label="빠른 목적지"></div>
+    <div id="zoneRow" role="group" aria-label="구역 보기"></div>
+    <div id="mapSide" aria-hidden="true">
+      <div id="mapCompass"><b>N</b></div>
+      <div id="mapScale"><span id="mapScaleBar"></span><span id="mapScaleTxt">100m</span></div>
+    </div>
+    <div id="mapCtrls">
+      <button id="mapZoomIn" type="button" aria-label="지도 확대" title="확대">+</button>
+      <button id="mapZoomOut" type="button" aria-label="지도 축소" title="축소">−</button>
+      <button id="mapResetBtn" type="button" aria-label="전체 지도 한눈에 보기" title="한눈에 보기">⤢ 전체 보기</button>
+    </div>
+    <section id="destCard" aria-label="선택한 목적지" aria-live="polite" aria-hidden="true">
+      <div class="dcHead">
+        <span class="dcIcon" id="dcIcon" aria-hidden="true">🏛️</span>
+        <div class="dcTitle">
+          <div class="dcName" id="dcName">건물을 선택하세요</div>
+          <div class="dcDesc" id="dcDesc"></div>
+        </div>
+        <button id="dcClose" class="dcClose" type="button" aria-label="선택 해제">✕</button>
+      </div>
+      <div class="dcMeta">
+        <span class="dcDist"><span id="dcDistNum">0</span><small id="dcDistUnit">m</small></span>
+        <span class="dcWalk">🚶 도보 <b id="dcWalk">약 1분</b></span>
+        <span class="dcFrom" id="dcFrom"></span>
+      </div>
+      <button id="dcArBtn" class="dcArBtn" type="button"><span class="ic" aria-hidden="true">📷</span>AR로 길 찾기</button>
+      <button id="dcSimBtn" class="dcSimBtn" type="button">시뮬레이션으로 먼저 보기</button>
+    </section>
+    <div id="mapHint" aria-hidden="true">💡 핀·칩으로 목적지를 고르고, 구역 버튼·＋/−로 확대하세요</div>
+  </section>
 
   <div id="banner" class="sim" role="status" aria-live="polite"><span class="dot"></span><span id="bannerText">시뮬레이션 체험 모드 · 드래그로 둘러보세요</span></div>
 
@@ -525,27 +676,6 @@
       <div class="dbMain"><span class="dbDist" id="dbDist">0m</span><span class="dbDir" id="dbDir">정면</span></div>
     </div>
     <button id="dbClose" class="dbClose" type="button" aria-label="목적지 해제">✕</button>
-  </div>
-
-  <!-- 시작 오버레이: 열자마자 카메라 AR 자동 시작, 막히면 1탭 시작 버튼 -->
-  <div id="startOverlay" role="dialog" aria-modal="true" aria-label="AR 길안내 시작">
-    <button id="startAdminBtn" type="button" aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
-    <div class="startCard">
-      <div class="startLogo" aria-hidden="true">
-        <svg viewBox="0 0 32 32">
-          <circle cx="16" cy="16" r="14.5" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="1.4"/>
-          <path d="M16 5.5 21 16h-3.1l-1.9 9-1.9-9H11Z" fill="#67e8f9"/>
-          <circle cx="16" cy="16" r="2" fill="#07131d"/>
-        </svg>
-      </div>
-      <div class="startEyebrow">국립중앙청소년수련원 · WebAR 이정표</div>
-      <h2>카메라를 비추면<br>건물 방향과 거리가 보여요</h2>
-      <p class="startDesc">후면 카메라 · GPS · 방위 센서로 본관, 대강당, 식당, 생활관까지 가는 길을 AR 이정표로 안내합니다.</p>
-      <button id="startBtn" class="startBtn" type="button"><span id="startBtnLabel">📷 AR 길안내 시작하기</span></button>
-      <div id="startStatus" class="startStatus" role="status" aria-live="polite">카메라 · 위치 권한을 허용해 주세요…</div>
-      <button id="simLink" type="button">시뮬레이션으로 먼저 체험하기</button>
-      <p class="startFine">카메라 영상과 위치는 기기 안에서만 처리되며 어디에도 저장·전송되지 않습니다.</p>
-    </div>
   </div>
 
   <section id="indoorPanel" aria-label="실내 표지판 스캔">
@@ -608,23 +738,25 @@
     <div class="sheetBody">
       <p>국립중앙청소년수련원 연수생 길안내용 <b>WebAR 이정표 시제품</b>입니다. 단독 HTML 파일 하나로 동작하며 외부 서버로 보내는 요청이 0건입니다.</p>
       <h3>수련원 시설 명칭 (공식 자료 반영)</h3>
-      <p>본관동(강의실 18실·분임실 12실·사무실), 대강당(770석), 생활관 A~E동(722명, A동 1층 안내데스크·보건실), 식당(570석, A 150/B 350석), 종합체육관(실내수영장·농구/배구장·중강당), 국제교류관(UN회의실·강의실 4실), 천문대·도예실, 야외공연장(1,000석), 야영장, 카페테리아·매점, 챌린지코스. ‘도솔관·마루관’ 같은 별칭은 공식 자료에서 확인되지 않아 쓰지 않았습니다.</p>
-      <h3>좌표 출처 — 실측 vs 시연용 추정</h3>
+      <p>본관동(강의실 18실·분임실 12실·사무실), 컨퍼런스홀(150석)·문화예술관·대강당(770석), 식당 A·B동(570석, A 150/B 350석), 종합체육관(체육관·실내수영장·중강당 180석), 생활관 A~E동(722명, A동 1층 안내데스크·보건실), 매점, 국제교류관(UN회의실·강의실 4실), 야외공연장(1,000석), 야영장(150명)·식기세척장, 민속관·다목적실, 천문대·도예실, 인라인스케이트장, 제2·제3주차장·전기차충전소, 챌린지코스(200명)·국궁장, 직원생활관. ‘도솔관·마루관’ 같은 별칭은 공식 자료에서 확인되지 않아 쓰지 않았습니다.</p>
+      <h3>좌표 출처 — 실측(지도·위성사진 보정)</h3>
       <table aria-label="좌표 출처 표">
         <thead><tr><th>구분</th><th>시설</th><th>위도, 경도</th><th>출처</th></tr></thead>
         <tbody id="coordTableBody"></tbody>
       </table>
-      <p class="fine">실측: OpenStreetMap 건물·시설·주차장 표기와 공개 지도 장소 좌표(2026-12-21 조회). 시연용: 실측 앵커(본관·생활관·제2주차장·천문대·야영장)를 기준으로 실제 배치를 가정해 배치한 상대 좌표입니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
+      <p class="fine">실측 좌표는 네이버 지도 장소 좌표(2026-12-21 조회)를 기준으로 하고, 네이버 지도 위성뷰 사진 2장(① 본관·생활관·식당 중심 구역 ② 야영장·천문대·주차장·챌린지 외곽 구역)의 건물 픽셀 위치를 위경도 비례 변환(중심 구역 0.239 m/px, 외곽 구역 0.54 m/px)으로 대조해 보정했습니다. 지도의 도로·숲·주차장 윤곽은 OpenStreetMap 데이터를 단순화해 넣었습니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
       <h3>사용 방법</h3>
       <ul>
-        <li><b>시작</b> — 페이지를 열면 실제 카메라 AR을 자동으로 시작합니다. 브라우저 정책상 막히면 시작 화면의 <b>[📷 AR 길안내 시작하기]</b> 버튼 한 번으로 켜지고, <b>시뮬레이션으로 먼저 체험하기</b>를 누르면 그림 시뮬레이션으로 들어갑니다.</li>
-        <li><b>시뮬레이션 모드</b> — 화면 좌우 드래그 또는 하단 방위각 슬라이더(0°~360°)로 주변을 둘러봅니다. 시야 ±40° 안의 건물이 AR 카드로 뜹니다.</li>
-        <li><b>목적지 선택</b> — 상단 칩(대강당·식당·생활관·강의실 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다. <b>생활관</b> 칩은 현재 위치에서 가장 가까운 생활관 동(A~E동)을 안내합니다.</li>
-        <li><b>위치 프리셋</b> — 정문 주차장 / 본관 앞 광장 / 생활관 갈림길은 <b>시뮬레이션 모드에서만</b> 보입니다. 실제 카메라 AR이 켜지면 자동으로 숨겨집니다.</li>
-        <li><b>실제 카메라 AR</b> — HTTPS 호스팅에서 후면 카메라·GPS·방위 센서를 사용합니다. 실패하면 시뮬레이션 모드로 자동 전환합니다.</li>
+        <li><b>전체 지도(첫 화면)</b> — 페이지를 열면 카메라 권한 팝업 없이 수련원 캠퍼스 전체 지도가 먼저 뜹니다. 파란 점은 현재 위치(GPS를 허용하지 않으면 시뮬레이션 기준 위치 · 본관 앞 광장)입니다. 상단 <b>구역 버튼</b>(전체 보기 / 본관·생활관 구역 / 야영장·천문대 구역)으로 구역을 오가거나, 지도를 드래그하면 이동하고 <b>+ / −</b> 버튼·휠·핀치로 확대·축소합니다. 확대하면 생활관 A~E동·식당·매점·주차장 등 세부 핀이 나뉘어 보입니다.</li>
+        <li><b>목적지 고르기</b> — 건물 핀 또는 상단의 빠른 목적지 칩(본관동·대강당·식당·생활관·종합체육관 등)을 누르면 하단 카드에 한 줄 설명·현재 위치에서의 거리(m)·도보 예상 시간이 표시됩니다.</li>
+        <li><b>AR로 길 찾기</b> — 카드의 <b>[📷 AR로 길 찾기]</b>를 누르면 실제 카메라·GPS·방위 센서로 AR 길안내가 바로 시작됩니다. <b>시뮬레이션으로 먼저 보기</b>를 누르면 그림 시뮬레이션으로 먼저 둘러봅니다.</li>
+        <li><b>AR 화면</b> — 상단 <b>[🗺️ 지도]</b> 버튼으로 언제든 전체 지도로 돌아가 다른 건물을 고를 수 있습니다. 화면 좌우 드래그 또는 하단 방위각 슬라이더(0°~360°)로 주변을 둘러보고, 시야 ±40° 안의 건물이 AR 카드로 뜹니다.</li>
+        <li><b>목적지 선택</b> — AR 화면 상단 칩(대강당·식당·생활관·본관동 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다. <b>생활관</b> 칩은 현재 위치에서 가장 가까운 생활관 동(A~E동)을 안내합니다.</li>
+        <li><b>위치 프리셋</b> — 정문 주차장(제2주차장) / 본관 앞 광장 / 생활관 갈림길은 <b>시뮬레이션 모드에서만</b> 보입니다. 실제 카메라 AR이 켜지면 자동으로 숨겨집니다.</li>
+        <li><b>실제 카메라 AR</b> — HTTPS 호스팅에서 후면 카메라·GPS·방위 센서를 사용합니다. 실패하면 시뮬레이션 모드로 자동 전환됩니다.</li>
         <li><b>실내 표지판 AR</b> — 가상 표지판 3종 또는 사진을 스캔하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
       </ul>
-      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관됩니다.</p>
+      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 지도 현재 위치 표시와 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관됩니다.</p>
       <div class="sheetBtns">
         <button id="fullBtn2" type="button" class="primary">전체 화면으로 보기</button>
         <button id="sheetClose" type="button">닫기</button>
@@ -640,7 +772,7 @@
       <button id="adminClose" class="adminClose" type="button" aria-label="관리자 패널 닫기">✕</button>
     </div>
     <div class="adminBody">
-      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르거나, 구글 지도 등에서 확인한 좌표를 <b>[💾 입력한 좌표 저장]</b>으로 넣으면 이 기기에 저장되어 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
+      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르거나, 구글 지도 등에서 확인한 좌표를 <b>[💾 입력한 좌표 저장]</b>으로 넣으면 이 기기에 저장되어 지도 핀 위치와 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
       <div id="adminGps" class="adminGps wait"><span class="gdot"></span><span id="adminGpsText">GPS 위치를 확인하는 중…</span></div>
       <label class="adminLbl" for="adminTarget">좌표를 찍을 건물</label>
       <select id="adminTarget"></select>
@@ -709,57 +841,106 @@
 
   /* =========================================================
      데이터 — 국립중앙청소년수련원 (시설 명칭: 공식 시설정보 기준)
-     src: 'real' = 실측(OSM·공개 지도), 'demo' = 시연용 상대 추정 좌표
+     좌표 보정(2026-12-21): 네이버 지도 장소 좌표 조회 + 네이버 지도 위성뷰 사진 2장
+      ① 본관·생활관·식당 중심 구역(0.239 m/px) ② 야영장·천문대·챌린지 외곽 구역(0.54 m/px)
+     의 건물 픽셀 위치를 위경도 비례 변환으로 대조한 실측 좌표.
+     src: 'real' = 실측(네이버 지도·위성사진 보정)
+     tier1(기본 표시) / minZR: 이 확대 배율(기준 대비) 이상에서 표시 · zone: 구역 보기에서 펼침
      ========================================================= */
   const PRESETS = [
-    { id:'gate',  name:'정문 주차장',   sub:'제2주차장 · 실측',     lat:36.788936, lng:127.229739, src:'real', head:308 },
-    { id:'plaza', name:'본관 앞 광장',  sub:'남측 광장 · 시연',     lat:36.790750, lng:127.226550, src:'demo', head:310 },
-    { id:'fork',  name:'생활관 갈림길', sub:'본관↔생활관 · 시연',   lat:36.791550, lng:127.225700, src:'demo', head:233 }
+    { id:'gate',  name:'정문 주차장',   sub:'제2주차장 · 실측',     lat:36.7888884, lng:127.2297323, src:'real', head:308 },
+    { id:'plaza', name:'본관 앞 광장',  sub:'원형 광장 · 실측',     lat:36.7915115, lng:127.2269021, src:'real', head:310 },
+    { id:'fork',  name:'생활관 갈림길', sub:'중앙로 횡단보도 · 실측', lat:36.7917166, lng:127.2252104, src:'real', head:233 }
   ];
 
   const PLACES = [
-    { id:'main', name:'본관', tag:'강의실 18실', badge:'강의·사무 · 강의실 18·분임 12', cat:'lecture',
-      lat:36.791240, lng:127.226410, src:'real', accent:'#22d3ee', w:56, h:16, style:'main' },
-    { id:'daegangdang', name:'대강당', tag:'770석', badge:'문화시설 · 770석 공연·집회', cat:'culture',
-      lat:36.792100, lng:127.225150, src:'demo', accent:'#fb923c', w:46, h:16, style:'hall' },
-    { id:'sikdang', name:'식당', tag:'570석', badge:'편의시설 · 단체 급식 570석', cat:'food',
-      lat:36.791100, lng:127.224200, src:'demo', accent:'#34d399', w:42, h:11, style:'food' },
-    { id:'dorm_a', name:'생활관 A동', tag:'안내데스크·보건실', badge:'숙박 · 생활관 A동 · 1F 안내데스크·보건실', cat:'dorm', group:'dorm',
-      lat:36.791590, lng:127.224680, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
-    { id:'dorm_b', name:'생활관 B동', tag:'생활관', badge:'숙박 · 생활관 B동', cat:'dorm', group:'dorm',
-      lat:36.791540, lng:127.224790, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
-    { id:'dorm_c', name:'생활관 C동', tag:'생활관', badge:'숙박 · 생활관 C동', cat:'dorm', group:'dorm',
-      lat:36.791490, lng:127.224900, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
-    { id:'dorm_d', name:'생활관 D동', tag:'생활관', badge:'숙박 · 생활관 D동', cat:'dorm', group:'dorm',
-      lat:36.791440, lng:127.225010, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
-    { id:'dorm_e', name:'생활관 E동', tag:'생활관', badge:'숙박 · 생활관 E동', cat:'dorm', group:'dorm',
-      lat:36.791390, lng:127.225120, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
-    { id:'gym', name:'종합체육관', tag:'실내수영장', badge:'체육시설 · 수영장·농구장·중강당', cat:'sport',
-      lat:36.791900, lng:127.228150, src:'demo', accent:'#2dd4bf', w:52, h:17, style:'gym' },
-    { id:'intl', name:'국제교류관', tag:'UN회의실', badge:'연수시설 · UN회의실·강의실 4실', cat:'lecture',
-      lat:36.790500, lng:127.225300, src:'demo', accent:'#38bdf8', w:34, h:12, style:'intl' },
-    { id:'observatory', name:'천문대·도예실', tag:'천체관측', badge:'체험시설 · 천체관측·도예', cat:'experience',
-      lat:36.789753, lng:127.227745, src:'real', accent:'#fbbf24', w:18, h:12, style:'observatory' },
-    { id:'theater', name:'야외공연장', tag:'1,000석', badge:'야외 · 야외객석 1,000석', cat:'culture',
-      lat:36.790300, lng:127.226800, src:'demo', accent:'#f472b6', w:36, h:7, style:'stage' },
-    { id:'camp', name:'야영장', tag:'150명', badge:'야외 · 야영 150명 수용', cat:'outdoor',
-      lat:36.789964, lng:127.224169, src:'real', accent:'#4ade80', w:40, h:6, style:'tent' },
-    { id:'cafe', name:'카페테리아', tag:'72석', badge:'편의 · 카페 72석·매점', cat:'food',
-      lat:36.790950, lng:127.225950, src:'demo', accent:'#fdba74', w:22, h:8, style:'cafe' },
-    { id:'challenge', name:'챌린지코스', tag:'도전·모험', badge:'야외 · 챌린지 코스 (200명)', cat:'outdoor',
-      lat:36.793300, lng:127.223600, src:'demo', accent:'#a78bfa', w:28, h:11, style:'challenge' }
+    { id:'main', name:'본관동', tag:'강의실 18실', badge:'강의·사무 · 강의실 18·분임 12', desc:'강의실 18실 · 분임실 12실 · 사무실', icon:'🏛️', lp:'t', cat:'lecture', zone:'core',
+      lat:36.7917595, lng:127.2267673, src:'real', accent:'#22d3ee', w:56, h:30, style:'main', fp:{ w:82, h:45, rot:0 } },
+    { id:'daegangdang', name:'대강당', tag:'770석', badge:'문화시설 · 770석 공연·집회', desc:'770석 규모의 공연·집회 시설', icon:'🎭', lp:'b', cat:'culture', zone:'core',
+      lat:36.7910168, lng:127.2267540, src:'real', accent:'#fb923c', w:46, h:26, style:'hall', fp:{ w:53, h:34, rot:-3 } },
+    { id:'sikdang', name:'식당', tag:'A·B식당 570석', badge:'편의시설 · 단체 급식 570석', desc:'A식당 150석 · B식당 350석 · 구름다리로 본관 연결', icon:'🍽️', lp:'t', cat:'food', zone:'core',
+      lat:36.7921580, lng:127.2258500, src:'real', accent:'#34d399', w:40, h:34, style:'food', fp:{ w:40, h:50, rot:0 } },
+    { id:'conference', name:'컨퍼런스홀', tag:'150석', badge:'문화시설 · 컨퍼런스홀 150석', desc:'150석 컨퍼런스홀', icon:'🎤', lp:'l', cat:'culture', zone:'core', minZR:2.2, sm:true,
+      lat:36.7913290, lng:127.2263240, src:'real', accent:'#38bdf8', w:34, h:26, style:'hall', fp:{ w:36, h:44, rot:-3 } },
+    { id:'art', name:'문화예술관', tag:'문화·예술', badge:'문화시설 · 문화예술관', desc:'문화예술관 · 전시·공연·강의', icon:'🎨', lp:'r', cat:'culture', zone:'core', minZR:2.2, sm:true,
+      lat:36.7911990, lng:127.2266330, src:'real', accent:'#c084fc', w:44, h:18, style:'hall', fp:{ w:54, h:21, rot:0 } },
+    { id:'gym', name:'종합체육관', tag:'실내수영장·중강당', badge:'체육시설 · 체육관·수영장·중강당 180석', desc:'체육관 · 실내수영장 · 중강당(180석)', icon:'🏊', lp:'b', cat:'sport', zone:'core',
+      lat:36.7912100, lng:127.2256130, src:'real', accent:'#2dd4bf', w:60, h:44, style:'gym', fp:{ w:76, h:68, rot:0 } },
+    { id:'dorm_a', name:'생활관 A동', tag:'안내데스크·보건실', badge:'숙박 · 생활관 A동 · 1F 안내데스크·보건실', desc:'2인실 59실 · 1층 안내데스크·보건실', icon:'🛏️', lp:'b', cat:'dorm', group:'dorm', mini:true, zone:'core', minZR:1.9,
+      lat:36.7920460, lng:127.2248030, src:'real', accent:'#60a5fa', w:30, h:14, style:'dorm', fp:{ w:63, h:27, rot:-4 } },
+    { id:'dorm_b', name:'생활관 B동', tag:'4인실 22실', badge:'숙박 · 생활관 B동', desc:'4인실 22실 · 2인실 3실', icon:'🛏️', lp:'b', cat:'dorm', group:'dorm', mini:true, zone:'core', minZR:1.9,
+      lat:36.7923350, lng:127.2249830, src:'real', accent:'#60a5fa', w:24, h:12, style:'dorm', fp:{ w:36, h:18, rot:0 } },
+    { id:'dorm_c', name:'생활관 C동', tag:'2인실 86실', badge:'숙박 · 생활관 C동 (지도자용)', desc:'2인실 86실 · 지도자용', icon:'🛏️', lp:'b', cat:'dorm', group:'dorm', mini:true, zone:'core', minZR:1.9,
+      lat:36.7911340, lng:127.2248890, src:'real', accent:'#60a5fa', w:28, h:14, style:'dorm', fp:{ w:61, h:33, rot:0 } },
+    { id:'dorm_d', name:'생활관 D동', tag:'2인실 69실', badge:'숙박 · 생활관 D동', desc:'2인실 69실', icon:'🛏️', lp:'b', cat:'dorm', group:'dorm', mini:true, zone:'core', minZR:1.9,
+      lat:36.7915940, lng:127.2245820, src:'real', accent:'#60a5fa', w:26, h:14, style:'dorm', fp:{ w:51, h:32, rot:0 } },
+    { id:'dorm_e', name:'생활관 E동', tag:'4인실 온돌', badge:'숙박 · 생활관 E동 (지도자용)', desc:'4인실 50실 · 온돌방 · 지도자용', icon:'🛏️', lp:'b', cat:'dorm', group:'dorm', mini:true, zone:'core', minZR:1.9,
+      lat:36.7914770, lng:127.2239380, src:'real', accent:'#60a5fa', w:26, h:14, style:'dorm', fp:{ w:52, h:34, rot:0 } },
+    { id:'store', name:'매점', tag:'매점', badge:'편의 · 매점', desc:'매점 · 생활용품·간식', icon:'🏪', lp:'t', cat:'food', zone:'core', minZR:1.9,
+      lat:36.7920400, lng:127.2242710, src:'real', accent:'#facc15', w:16, h:12, style:'cafe', fp:{ w:17, h:28, rot:0 } },
+    { id:'intl', name:'국제교류관', tag:'UN회의실', badge:'연수시설 · UN회의실·강의실 4실', desc:'UN회의실 · 강의실 4실', icon:'🌐', lp:'t', cat:'lecture', zone:'core',
+      lat:36.7931053, lng:127.2259889, src:'real', accent:'#7dd3fc', w:30, h:20, style:'intl', fp:{ w:30, h:22, rot:0 } },
+    { id:'theater', name:'야외공연장', tag:'1,000석', badge:'야외 · 야외객석 1,000석', desc:'야외객석 1,000석 규모의 야외공연장', icon:'🎪', lp:'t', cat:'culture', zone:'core',
+      lat:36.7926574, lng:127.2244462, src:'real', accent:'#f472b6', w:36, h:8, style:'stage', fp:{ w:40, h:18, rot:0, zone:true } },
+    { id:'observatory', name:'천문대·도예실', tag:'천체관측', badge:'체험시설 · 천체관측·도예', desc:'천체관측 · 도예 체험시설', icon:'🔭', lp:'t', cat:'experience', zone:'outer',
+      lat:36.7896671, lng:127.2277726, src:'real', accent:'#f59e0b', w:16, h:14, style:'observatory', fp:{ w:14, h:26, rot:0 } },
+    { id:'inline', name:'인라인스케이트장', tag:'인라인', badge:'체육시설 · 인라인스케이트장', desc:'인라인스케이트장', icon:'🛼', lp:'b', cat:'sport', zone:'outer', minZR:1.6,
+      lat:36.7893421, lng:127.2284009, src:'real', accent:'#22d3ee', w:24, h:14, style:'default', fp:{ w:37, h:69, rot:0, zone:true } },
+    { id:'park3', name:'제3주차장', tag:'대형 주차장', badge:'주차 · 대형 주차장', desc:'제3주차장 (대형 주차장)', icon:'🅿️', lp:'t', cat:'parking', zone:'outer', minZR:1.6, sm:true,
+      lat:36.7889606, lng:127.2290360, src:'real', accent:'#67e8f9', w:26, h:16, style:'default', fp:{ w:54, h:82, rot:0, zone:true } },
+    { id:'park2', name:'제2주차장', tag:'정문 주차장', badge:'주차 · 제2주차장 (정문 쪽)', desc:'제2주차장 · 정문 쪽', icon:'🅿️', lp:'t', cat:'parking', zone:'outer', sm:true,
+      lat:36.7888884, lng:127.2297323, src:'real', accent:'#67e8f9', w:26, h:16, style:'default', fp:{ w:77, h:87, rot:0, zone:true } },
+    { id:'ev', name:'전기차충전소', tag:'전기차', badge:'편의 · 전기차 충전소', desc:'전기차 충전소', icon:'⚡', lp:'b', cat:'parking', zone:'outer', minZR:1.8, sm:true,
+      lat:36.7888221, lng:127.2301101, src:'real', accent:'#a3e635', w:14, h:12, style:'default', fp:{ w:12, h:12, rot:0 } },
+    { id:'challenge', name:'챌린지코스', tag:'도전·모험', badge:'야외 · 챌린지 코스 (200명)', desc:'도전·모험 챌린지 코스 (200명)', icon:'🧗', lp:'b', cat:'outdoor', zone:'outer',
+      lat:36.7872100, lng:127.2273632, src:'real', accent:'#a78bfa', w:28, h:18, style:'challenge', fp:{ w:46, h:50, rot:0, zone:true } },
+    { id:'gung', name:'국궁장', tag:'국궁', badge:'야외 · 국궁장', desc:'국궁장', icon:'🏹', lp:'t', cat:'outdoor', zone:'outer',
+      lat:36.7869145, lng:127.2284561, src:'real', accent:'#fb7185', w:26, h:14, style:'stage', fp:{ w:44, h:26, rot:0, zone:true } },
+    { id:'staff', name:'직원생활관', tag:'직원 숙소', badge:'숙박 · 직원생활관', desc:'직원생활관 (직원 숙소)', icon:'🏠', lp:'t', cat:'dorm', zone:'outer',
+      lat:36.7875145, lng:127.2298775, src:'real', accent:'#94a3b8', w:26, h:14, style:'dorm', fp:{ w:44, h:24, rot:0 } },
+    { id:'folklore', name:'민속관', tag:'민속관', badge:'체험시설 · 민속관', desc:'민속관', icon:'🏮', lp:'t', cat:'experience', zone:'outer',
+      lat:36.7895556, lng:127.2264596, src:'real', accent:'#d8b4fe', w:20, h:14, style:'default', fp:{ w:24, h:18, rot:0 } },
+    { id:'multi', name:'다목적실', tag:'다목적실', badge:'연수시설 · 다목적실', desc:'다목적실', icon:'🏫', lp:'b', cat:'lecture', zone:'outer', minZR:1.9, sm:true,
+      lat:36.7892747, lng:127.2261287, src:'real', accent:'#5eead4', w:18, h:12, style:'intl', fp:{ w:22, h:14, rot:0 } },
+    { id:'dishwash', name:'식기세척장', tag:'식기세척장', badge:'야외 · 식기세척장', desc:'식기세척장', icon:'🧼', lp:'b', cat:'outdoor', zone:'outer', minZR:1.6, sm:true,
+      lat:36.7899190, lng:127.2242265, src:'real', accent:'#93c5fd', w:16, h:10, style:'default', fp:{ w:20, h:12, rot:0 } },
+    { id:'camp', name:'야영장', tag:'150명', badge:'야외 · 야영 150명 수용', desc:'150명 수용 야영장', icon:'⛺', lp:'b', cat:'outdoor', zone:'outer',
+      lat:36.7899533, lng:127.2234136, src:'real', accent:'#4ade80', w:40, h:14, style:'tent', fp:{ w:58, h:32, rot:0, zone:true } }
   ];
 
   // 그룹 칩(예: '생활관')은 현재 위치에서 가장 가까운 구성 동을 목적지로 잡는다.
-  const PLACE_GROUPS = { dorm: ['dorm_a', 'dorm_b', 'dorm_c', 'dorm_d', 'dorm_e'] };
+  const PLACE_GROUPS = {
+    dorm: ['dorm_a', 'dorm_b', 'dorm_c', 'dorm_d', 'dorm_e'],
+    parking: ['park2', 'park3']
+  };
 
+  // 첫 화면 지도 상단의 빠른 목적지 칩
+  const QUICK_CHIPS = [
+    { id:'main', label:'본관동' },
+    { id:'daegangdang', label:'대강당' },
+    { id:'sikdang', label:'식당' },
+    { id:'dorm', label:'생활관' },
+    { id:'gym', label:'종합체육관' },
+    { id:'conference', label:'컨퍼런스홀' },
+    { id:'intl', label:'국제교류관' },
+    { id:'theater', label:'야외공연장' },
+    { id:'observatory', label:'천문대·도예실' },
+    { id:'inline', label:'인라인스케이트장' },
+    { id:'camp', label:'야영장' },
+    { id:'challenge', label:'챌린지코스' },
+    { id:'gung', label:'국궁장' },
+    { id:'park2', label:'제2주차장' },
+    { id:'folklore', label:'민속관' }
+  ];
+
+  // AR 화면 상단 칩
   const DEST_CHIPS = [
     { id:'all', label:'전체 보기' },
     { id:'daegangdang', label:'대강당' },
     { id:'sikdang', label:'식당' },
     { id:'dorm', label:'생활관' },
-    { id:'main', label:'강의실' },
-    { id:'gym', label:'체육관' },
+    { id:'main', label:'본관동' },
+    { id:'gym', label:'종합체육관' },
     { id:'intl', label:'국제교류관' }
   ];
 
@@ -803,6 +984,7 @@
   const MAX_CARDS = 5;
 
   const state = {
+    view: 'map',             // 'map'(첫 화면 전체 지도) | 'ar'
     tab: 'outdoor',
     source: 'sim',           // 'sim' | 'camera'
     heading: 310,
@@ -810,6 +992,11 @@
     presetId: 'plaza',
     destId: 'all',
     destChip: 'all',
+    selectedId: null,        // 지도에서 고른 시설 id
+    map: null,               // 지도 변환 상태
+    mapGps: null,            // 지도 현재 위치(GPS)
+    mapGeoWatch: null,
+    mapGeoState: 'off',      // off | pending | ok | denied | offcampus
     derived: [],
     radarRange: 500,
     me: null,
@@ -828,8 +1015,7 @@
     adminGps: null,
     adminGeoWatch: null,
     adminGeoErr: false,
-    startSeq: 0,            // 카메라 시작 시도 식별자(경쟁 방지)
-    simChosen: false        // 시작 오버레이에서 시뮬레이션을 골랐는지
+    startSeq: 0             // 카메라 시작 시도 식별자(경쟁 방지)
   };
 
   /* =========================================================
@@ -868,13 +1054,25 @@
   const infoBtn = $('#infoBtn'), sheetBackdrop = $('#sheetBackdrop'), sheetClose = $('#sheetClose');
   const fullBtn = $('#fullBtn'), fullBtn2 = $('#fullBtn2');
   const coordTableBody = $('#coordTableBody');
-  const topAdminBtn = $('#adminBtn'), startAdminBtn = $('#startAdminBtn');
-  const startBtn = $('#startBtn'), startBtnLabel = $('#startBtnLabel'), startStatus = $('#startStatus'), simLink = $('#simLink');
+  const topAdminBtn = $('#adminBtn');
   const adminBackdrop = $('#adminBackdrop'), adminClose = $('#adminClose');
   const adminTarget = $('#adminTarget'), adminSave = $('#adminSave'), adminCopy = $('#adminCopy'), adminReset = $('#adminReset');
   const adminGpsBox = $('#adminGps'), adminGpsText = $('#adminGpsText'), adminStatus = $('#adminStatus');
   const adminList = $('#adminList'), adminPreview = $('#adminPreview');
   const adminManualInput = $('#adminManualInput'), adminManualSave = $('#adminManualSave'), adminManualHint = $('#adminManualHint');
+  // 지도(첫 화면) 및 뷰 전환
+  const mapView = $('#mapView'), mapViewport = $('#mapViewport'), mapPlane = $('#mapPlane');
+  const mapSvg = $('#mapSvg'), mapTerrain = $('#mapTerrain'), mapBuildings = $('#mapBuildings');
+  const mapPins = $('#mapPins'), mapMe = $('#mapMe'), mapSpots = $('#mapSpots');
+  const mapHead = $('#mapHead'), mapLocChip = $('#mapLocChip'), mapLocText = $('#mapLocText'), mapInfoBtn = $('#mapInfoBtn');
+  const quickRow = $('#quickRow');
+  const zoneRow = $('#zoneRow');
+  const mapZoomIn = $('#mapZoomIn'), mapZoomOut = $('#mapZoomOut'), mapResetBtn = $('#mapResetBtn');
+  const mapScaleBar = $('#mapScaleBar'), mapScaleTxt = $('#mapScaleTxt');
+  const mapBackBtn = $('#mapBackBtn');
+  const destCard = $('#destCard'), dcIcon = $('#dcIcon'), dcName = $('#dcName'), dcDesc = $('#dcDesc'), dcClose = $('#dcClose');
+  const dcDistNum = $('#dcDistNum'), dcDistUnit = $('#dcDistUnit'), dcWalk = $('#dcWalk'), dcFrom = $('#dcFrom');
+  const dcArBtn = $('#dcArBtn'), dcSimBtn = $('#dcSimBtn');
 
   let VW = 390, VH = 844, bgDpr = 1, arDpr = 1, radarDpr = 1, RADAR_SIZE = 100;
 
@@ -960,7 +1158,7 @@
       const td4 = document.createElement('td');
       const sp = document.createElement('span');
       sp.className = 'src ' + src;
-      sp.textContent = src === 'real' ? '실측' : (src === 'gps' ? '현장 GPS' : (src === 'manual' ? '직접 입력' : '시연용 추정'));
+      sp.textContent = src === 'real' ? '실측' : (src === 'gps' ? '현장 GPS' : (src === 'manual' ? '직접 입력' : '실측'));
       td4.appendChild(sp);
       tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
       frag.appendChild(tr);
@@ -968,6 +1166,673 @@
     PRESETS.forEach(p => addRow('위치 프리셋', p.name, p.lat, p.lng, p.src));
     PLACES.forEach(p => addRow('시설', p.name, p.lat, p.lng, p.src));
     coordTableBody.appendChild(frag);
+  }
+
+  /* =========================================================
+     첫 화면 — 수련원 전체 지도
+     실제 위·경도 좌표 비율을 도량(m)으로 투영한 SVG 캠퍼스 지도
+     + HTML 핀(중심 구역·외곽 구역 시설 26곳) · 현재 위치 파란 점 · 목적지 바텀 카드
+     도로·숲·주차장 윤곽: OpenStreetMap 데이터를 단순화해 내장
+     ========================================================= */
+  const MAP_REF = { lat: 36.7912, lng: 127.2260 };
+  const M_PER_DEG_LAT = 110540;
+  const M_PER_DEG_LNG = 111320 * Math.cos(MAP_REF.lat * Math.PI / 180);
+  const MAP_PAD_M = 42;             // 캠퍼스 외곽 여백(m)
+  const MAP_ZOOM_MAX = 5.0;         // 기준 배율 대비 최대 확대
+  const DORM_SPLIT_ZR = 1.9;        // 이 배율 이상 확대하면 생활관 A~E동 개별 핀 표시
+  const MAP_LBL_ZR = 1.6;           // 보조 핀 라벨 표시 배율
+  const MAP_TOP_UI = 196;           // 상단 UI(헤더·칩·구역 버튼) 아래부터 지도 배치
+  const ZONE_CORE = { lat: 36.7918093, lng: 127.2255064, zr: 2.15 };
+  const ZONE_OUTER_IDS = ['camp','dishwash','folklore','multi','observatory','inline','park3','park2','ev','challenge','gung','staff'];
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // OpenStreetMap 도로·산책로·숲·주차장 (MAP_REF 기준 미터 좌표 · 단순화)
+  const MAP_ROADS = [[[438.3,307.0],[354.2,306.0],[275.0,294.6],[178.4,262.1],[153.6,244.7],[127.0,208.1],[116.3,181.3],[113.4,162.3],[148.0,-40.7],[138.5,-80.3],[113.2,-112.7],[70.6,-137.5],[30.2,-149.9],[-16.0,-154.2],[-44.2,-139.9],[-54.5,-117.6],[-81.0,19.1],[-70.7,40.8],[-55.7,49.8],[-35.8,54.0],[41.2,50.5],[129.8,67.0]],[[-336.2,-307.0],[-306.1,-305.1],[-252.5,-308.9],[-224.3,-298.5],[-179.4,-297.0],[-69.4,-323.6],[-20.6,-331.2],[63.1,-331.2],[154.4,-359.7],[173.6,-405.3],[174.5,-430.9],[190.3,-447.1],[217.1,-447.2]],[[-87.4,462.7],[-91.9,441.1],[-103.2,419.0],[-154.6,382.6],[-256.7,263.7],[-269.9,251.8],[-299.8,235.9]],[[113.9,153.8],[66.3,144.5],[6.0,160.2],[-68.3,149.3],[-125.7,159.5],[-151.8,158.3],[-174.0,153.1],[-193.2,140.9],[-223.5,111.5],[-269.7,56.9],[-309.1,19.8],[-328.5,-8.0],[-327.1,-21.7],[-311.5,-34.8],[-248.4,-31.4]],[[254.7,288.9],[261.2,307.6],[271.2,316.2],[303.1,331.4],[313.6,341.6],[326.2,363.9],[325.7,387.4],[305.6,409.3],[288.7,449.4],[293.0,469.6]],[[81.9,458.9],[80.3,429.7],[84.8,403.1],[131.3,322.4],[138.7,305.0],[153.6,244.7]],[[254.7,288.9],[273.2,202.6]],[[339.9,283.6],[349.0,231.8]],[[354.2,306.0],[365.0,246.3],[327.2,211.9],[315.7,210.0],[300.9,299.5]],[[333.5,217.6],[321.9,279.7]],[[-49.4,-133.3],[-75.0,-147.5],[-89.4,-150.4],[-98.7,-149.4],[-134.5,-129.3],[-141.8,-127.6],[-167.3,-131.7],[-183.1,-128.3],[-191.9,-123.6],[-203.7,-109.1],[-215.8,-76.8],[-238.8,-54.0],[-248.4,-31.4],[-243.6,-20.0],[-222.1,-0.1],[-180.5,22.2],[-134.6,33.4],[-78.6,27.3]],[[304.8,276.1],[357.5,287.4]],[[-19.7,-152.8],[-33.8,-193.5],[-49.9,-201.7],[-47.0,-218.0]],[[113.1,-163.8],[130.7,-160.1]],[[119.8,-105.8],[140.7,-209.9],[122.8,-212.8],[104.1,-118.5]],[[467.9,-64.7],[435.3,-83.5],[421.8,-83.9],[373.6,-71.4],[358.1,-75.9],[340.9,-111.2],[313.7,-146.6],[302.5,-154.9],[294.1,-169.4],[293.2,-189.6],[287.9,-203.1],[272.3,-209.5],[260.2,-230.0],[230.0,-236.1],[215.0,-246.6],[201.1,-276.5],[190.6,-320.2],[183.6,-329.9],[184.1,-353.7],[191.8,-365.5]],[[217.1,-447.2],[267.8,-427.6],[286.0,-425.7],[296.0,-420.0],[316.1,-399.1],[375.9,-289.0],[407.9,-259.5],[417.9,-234.8],[424.2,-227.7],[414.1,-200.6],[420.8,-178.8],[458.6,-136.5]],[[322.7,-127.5],[323.7,-131.6]],[[321.0,-121.3],[322.7,-127.5]],[[348.5,-85.4],[341.8,-83.0]],[[351.2,-86.6],[348.5,-85.4]],[[340.1,-82.3],[343.9,-71.4],[354.6,-60.9],[375.2,-59.5]],[[320.4,-119.1],[310.8,-119.0],[269.5,-94.1],[253.3,-88.2]],[[341.8,-83.0],[321.0,-121.3]],[[373.9,-69.2],[374.8,-61.9]],[[373.6,-71.4],[373.9,-69.2]],[[431.9,2.6],[426.2,-0.6],[408.1,0.0],[393.3,-29.1],[376.6,-37.5]],[[374.8,-61.9],[378.3,-21.2],[376.1,-14.9],[346.5,-0.5],[336.3,9.2],[310.0,16.5],[272.6,19.6]]];
+  const MAP_PATHS = [[[236.4,216.9],[226.0,214.7]],[[-91.8,-58.3],[-95.6,-59.0],[-102.0,-18.6]],[[-79.3,-55.0],[-55.6,-50.2]],[[121.7,195.7],[135.9,190.4]],[[-91.8,-58.3],[-79.3,-55.0]],[[128.5,146.4],[134.5,188.9],[169.1,235.2],[186.6,246.6],[205.3,251.3],[233.4,238.3],[241.8,181.8],[234.7,170.1],[172.8,153.5],[146.4,133.6],[135.2,135.0]],[[-95.6,-59.0],[-92.0,-78.2]],[[-147.7,-65.2],[-141.8,-127.6]],[[-210.7,-88.0],[-181.7,-73.5],[-147.7,-65.2],[-163.6,27.3]]];
+  const MAP_FORESTS = [[[-309.7,-26.3],[-262.8,-25.8],[-233.1,2.7],[-196.5,26.2],[-54.0,64.7],[-8.8,67.1],[16.8,62.1],[107.7,75.9],[101.2,88.0],[101.2,122.4],[84.0,129.8],[58.6,129.8],[51.2,143.3],[14.9,151.2],[-76.5,143.3],[-131.7,146.2],[-202.0,112.9],[-294.5,18.4],[-311.5,-11.3]],[[151.4,76.4],[143.0,120.5],[167.0,141.9],[293.8,189.6],[325.5,194.8],[355.7,208.8],[369.5,206.5],[372.1,182.5],[365.2,174.2],[343.5,165.6],[316.6,167.5],[320.2,151.4],[303.5,140.0],[292.3,113.6],[273.7,115.7],[261.7,96.0],[274.4,83.4],[284.6,83.5],[295.4,100.5],[307.3,103.4],[329.6,96.8],[300.6,68.3],[298.9,53.6],[292.5,52.6],[282.7,66.6],[266.9,67.1],[254.3,57.1],[221.0,64.3],[194.3,83.9]],[[160.5,267.6],[148.3,307.6],[107.4,392.6],[149.5,418.3],[176.8,450.3],[243.2,442.7],[260.0,461.9],[277.0,459.1],[314.3,376.2],[311.1,354.2],[296.1,336.1],[226.7,291.5]],[[-285.3,250.0],[-253.2,276.5],[-158.3,389.8],[-108.8,422.8],[-96.7,443.1]],[[-237.4,441.0],[-262.8,430.7],[-315.2,383.2],[-317.7,374.1],[-307.7,370.8],[-336.5,348.8],[-339.8,324.4],[-353.1,322.0],[-358.1,334.0],[-365.2,332.7]]];
+  const MAP_PARKS = [[[295.6,276.8],[364.7,291.7],[372.4,246.4],[328.6,209.1],[307.9,205.1]],[[149.3,-212.1],[132.8,-120.9],[97.9,-128.3],[116.5,-218.5]],[[241.3,267.0],[283.2,274.3],[295.4,203.4],[254.5,195.3]],[[-228.5,-13.4],[-205.6,-9.6],[-204.8,-14.8],[-195.8,-13.4],[-196.5,-8.7],[-191.0,-7.7],[-190.3,-12.2],[-171.6,-9.4],[-177.8,4.6],[-192.9,2.5],[-194.7,13.0],[-182.4,18.4],[-184.5,27.2],[-232.6,1.1]]];
+
+  const pinEls = {};
+  const mapBuildingEls = {};
+  const quickChipEls = [];
+  const zoneChipEls = [];
+  let mapSpotEls = [];
+  let dormClusterEl = null;
+
+  function wgsToWorld(lat, lng){
+    return { x: (lng - MAP_REF.lng) * M_PER_DEG_LNG, y: -(lat - MAP_REF.lat) * M_PER_DEG_LAT };
+  }
+  function toPlane(lat, lng){
+    const w = wgsToWorld(lat, lng);
+    const m = state.map;
+    return { x: w.x - m.minX, y: w.y - m.minY };
+  }
+  function anchorPlane(id){
+    const pr = PRESETS.find(x => x.id === id);
+    if (pr) return [toPlane(pr.lat, pr.lng).x, toPlane(pr.lat, pr.lng).y];
+    const d = PLACE_DEFAULTS[id];
+    const q = toPlane(d.lat, d.lng);
+    return [q.x, q.y];
+  }
+  function pointInPoly(poly, x, y){
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  function polyD(pts){ return 'M' + pts.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' L ') + ' Z'; }
+
+  function buildMapTerrainSvg(){
+    const m = state.map, W = m.W, H = m.H;
+    const plaza = anchorPlane('plaza');
+    let seed = 20261221;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+
+    let s = '';
+    s += '<defs>';
+    s += '<radialGradient id="mapBgG" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#10304a"/><stop offset="0.6" stop-color="#0a2236"/><stop offset="1" stop-color="#071829"/></radialGradient>';
+    s += '<pattern id="mapGrid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="rgba(120,180,220,.075)" stroke-width="1"/></pattern>';
+    s += '<clipPath id="mapClip"><rect x="0" y="0" width="' + W + '" height="' + H + '"/></clipPath>';
+    s += '</defs>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#mapBgG)"/>';
+    s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#mapGrid)"/>';
+    s += '<g clip-path="url(#mapClip)">';
+
+    // 숲 (OSM landuse=forest)
+    MAP_FORESTS.forEach(function(poly){
+      const pp = poly.map(function(p){ return [p[0] - m.minX, p[1] - m.minY]; });
+      s += '<path d="' + polyD(pp) + '" fill="#0e3329" stroke="rgba(64,160,127,.18)" stroke-width="1.5" stroke-linejoin="round"/>';
+    });
+    // 숲 안의 나무 점
+    let trees = '';
+    MAP_FORESTS.forEach(function(poly){
+      const xs = poly.map(function(p){ return p[0]; }), ys = poly.map(function(p){ return p[1]; });
+      const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+      const n = Math.min(150, Math.max(6, Math.round((x1 - x0) * (y1 - y0) / 850)));
+      let made = 0, guard = 0;
+      while (made < n && guard < n * 14) {
+        guard++;
+        const wx = x0 + rnd() * (x1 - x0), wy = y0 + rnd() * (y1 - y0);
+        if (!pointInPoly(poly, wx, wy)) continue;
+        const qx = wx - m.minX, qy = wy - m.minY;
+        if (qx < 6 || qy < 6 || qx > W - 6 || qy > H - 6) continue;
+        const rr = 2.2 + rnd() * 2.6;
+        trees += '<circle cx="' + qx.toFixed(1) + '" cy="' + qy.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="' + (rnd() > 0.5 ? '#1b5a46' : '#17503e') + '" opacity="' + (0.5 + rnd() * 0.35).toFixed(2) + '"/>';
+        made++;
+      }
+    });
+    s += '<g>' + trees + '</g>';
+
+    // 주차장 (OSM amenity=parking)
+    MAP_PARKS.forEach(function(poly){
+      const pp = poly.map(function(p){ return [p[0] - m.minX, p[1] - m.minY]; });
+      s += '<path d="' + polyD(pp) + '" fill="#12283b" stroke="rgba(130,205,235,.3)" stroke-width="1.4" stroke-linejoin="round"/>';
+    });
+
+    // 본관 남측 원형 광장
+    s += '<circle cx="' + plaza[0].toFixed(1) + '" cy="' + plaza[1].toFixed(1) + '" r="21" fill="#1b3b52" stroke="rgba(130,205,235,.32)" stroke-width="1.6"/>';
+    s += '<circle cx="' + plaza[0].toFixed(1) + '" cy="' + plaza[1].toFixed(1) + '" r="11" fill="none" stroke="rgba(130,205,235,.28)" stroke-width="1.2" stroke-dasharray="4 4"/>';
+
+    // 산책로 (OSM footway/steps)
+    MAP_PATHS.forEach(function(pl){
+      s += '<path d="M' + pl.map(function(p){ return (p[0] - m.minX).toFixed(1) + ',' + (p[1] - m.minY).toFixed(1); }).join(' L ') + '" fill="none" stroke="#2b506b" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 7"/>';
+    });
+    // 도로 (OSM highway: 테두리 → 노면 → 중앙 점선)
+    const roadsD = MAP_ROADS.map(function(pl){ return 'M' + pl.map(function(p){ return (p[0] - m.minX).toFixed(1) + ',' + (p[1] - m.minY).toFixed(1); }).join(' L '); });
+    roadsD.forEach(function(d){ s += '<path d="' + d + '" fill="none" stroke="#0a1c2c" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    roadsD.forEach(function(d){ s += '<path d="' + d + '" fill="none" stroke="#2b4a60" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    roadsD.forEach(function(d){ s += '<path d="' + d + '" fill="none" stroke="rgba(210,235,248,.26)" stroke-width="1.2" stroke-dasharray="7 9" stroke-linecap="round"/>'; });
+    s += '</g>';
+    return s;
+  }
+
+  function buildMap(){
+    // 경계: 기본 좌표(시설 26곳 + 위치 프리셋 3곳) 기준 고정 — 중심 구역과 외곽 구역을 함께 담는다
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const add = (lat, lng) => { const w = wgsToWorld(lat, lng); minX = Math.min(minX, w.x); maxX = Math.max(maxX, w.x); minY = Math.min(minY, w.y); maxY = Math.max(maxY, w.y); };
+    PLACES.forEach(p => add(PLACE_DEFAULTS[p.id].lat, PLACE_DEFAULTS[p.id].lng));
+    PRESETS.forEach(p => add(p.lat, p.lng));
+    minX -= MAP_PAD_M; maxX += MAP_PAD_M; minY -= MAP_PAD_M; maxY += MAP_PAD_M;
+    const W = Math.round((maxX - minX) * 10) / 10, H = Math.round((maxY - minY) * 10) / 10;
+    state.map = { minX: minX, minY: minY, W: W, H: H, s: 1, baseS: 1, minS: 1, maxS: 1, tx: 0, ty: 0, vw: 390, vh: 844, anim: null, split: false, fitted: false, zone: 'all' };
+
+    mapSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    mapSvg.setAttribute('width', W); mapSvg.setAttribute('height', H);
+    mapSvg.style.width = W + 'px'; mapSvg.style.height = H + 'px';
+    mapTerrain.innerHTML = buildMapTerrainSvg();
+    buildMapBuildings();
+    buildMapPins();
+    mapSpots.innerHTML = '';
+    mapSpotEls = [];
+  }
+
+  function buildMapBuildings(){
+    mapBuildings.innerHTML = '';
+    Object.keys(mapBuildingEls).forEach(k => { delete mapBuildingEls[k]; });
+    PLACES.forEach(p => {
+      const pt = toPlane(p.lat, p.lng);
+      const fp = p.fp || { w: p.w, h: p.h, rot: 0 };
+      const el = document.createElementNS(SVG_NS, 'rect');
+      el.setAttribute('x', (pt.x - fp.w / 2).toFixed(2));
+      el.setAttribute('y', (pt.y - fp.h / 2).toFixed(2));
+      el.setAttribute('width', fp.w);
+      el.setAttribute('height', fp.h);
+      el.setAttribute('rx', fp.zone ? 6 : 2.4);
+      el.setAttribute('class', 'mapBld' + (fp.zone ? ' zone' : ''));
+      if (fp.rot) el.setAttribute('transform', 'rotate(' + fp.rot + ' ' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
+      el.style.setProperty('--accent', p.accent);
+      el.dataset.place = p.id;
+      mapBuildings.appendChild(el);
+      mapBuildingEls[p.id] = el;
+    });
+    syncMapSelection();
+  }
+
+  function buildMapPins(){
+    mapPins.innerHTML = '';
+    PLACES.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mapPin lp-' + (p.lp || 'b') + (p.mini ? ' mini' : '') + (p.sm ? ' sm' : '');
+      b.dataset.place = p.id;
+      b.style.setProperty('--accent', p.accent);
+      b.setAttribute('aria-label', p.name + ' · ' + p.tag);
+      b.setAttribute('title', p.name);
+      b.innerHTML = '<span class="ring"></span><span class="dot"><span class="ic"></span></span><span class="lbl"></span>';
+      b.querySelector('.ic').textContent = p.mini ? p.name.replace('생활관 ', '').replace('동', '') : (p.icon || '📍');
+      b.querySelector('.lbl').textContent = p.name;
+      b.addEventListener('click', e => { e.stopPropagation(); if (suppressPinClick) return; selectPlace(p.id); });
+      mapPins.appendChild(b);
+      pinEls[p.id] = b;
+    });
+    // 생활관 A~E동 클러스터 핀 (개요 배율에서 하나로 묶어 표시)
+    const c = document.createElement('button');
+    c.type = 'button';
+    c.id = 'dormCluster';
+    c.className = 'mapPin cluster lp-t';
+    c.dataset.cluster = 'dorm';
+    c.style.setProperty('--accent', '#60a5fa');
+    c.setAttribute('aria-label', '생활관 A~E동');
+    c.setAttribute('title', '생활관 A~E동 (탭하면 확대)');
+    c.innerHTML = '<span class="ring"></span><span class="dot"><span class="ic">🛏️</span></span><span class="lbl">생활관 A~E동</span>';
+    c.addEventListener('click', e => { e.stopPropagation(); if (suppressPinClick) return; onDormClusterClick(); });
+    mapPins.appendChild(c);
+    dormClusterEl = c;
+  }
+
+  function buildQuickChips(){
+    QUICK_CHIPS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'qchip';
+      b.dataset.id = c.id;
+      b.setAttribute('aria-pressed', 'false');
+      const place = PLACES.find(p => p.id === c.id);
+      b.style.setProperty('--accent', place ? place.accent : '#60a5fa');
+      b.innerHTML = '<span class="cdot"></span><span></span>';
+      b.querySelector('span:last-child').textContent = c.label;
+      b.addEventListener('click', () => onQuickChip(c.id));
+      quickRow.appendChild(b);
+      quickChipEls.push(b);
+    });
+  }
+
+  function buildZoneRow(){
+    if (!zoneRow) return;
+    const defs = [
+      { id: 'all', label: '🗺️ 전체 보기' },
+      { id: 'core', label: '🏛️ 본관·생활관 구역' },
+      { id: 'outer', label: '⛺ 야영장·천문대 구역' }
+    ];
+    defs.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'zchip' + (d.id === 'all' ? ' on' : '');
+      b.dataset.zone = d.id;
+      b.setAttribute('aria-pressed', d.id === 'all' ? 'true' : 'false');
+      b.textContent = d.label;
+      b.addEventListener('click', () => setZone(d.id));
+      zoneRow.appendChild(b);
+      zoneChipEls.push(b);
+    });
+  }
+
+  /* ---------- 지도 변환 (확대·이동·한눈에 보기·구역 보기) ---------- */
+  function fitMap(){
+    const m = state.map; if (!m) return;
+    const vw = mapViewport.clientWidth || 390, vh = mapViewport.clientHeight || 844;
+    m.vw = vw; m.vh = vh;
+    const top = MAP_TOP_UI, bottom = 16;
+    const availH = Math.max(200, vh - top - bottom);
+    const s = Math.min(vw / m.W, availH / m.H);
+    m.baseS = s; m.minS = s * 0.9; m.maxS = s * MAP_ZOOM_MAX;
+    m.s = s;
+    m.tx = (vw - m.W * s) / 2;
+    m.ty = top + (availH - m.H * s) / 2;
+    m.anim = null; m.fitted = true;
+    applyMapTransform();
+  }
+  function resizeMap(refit){
+    const m = state.map; if (!m) return;
+    const vw = mapViewport.clientWidth || 390, vh = mapViewport.clientHeight || 844;
+    const changed = (m.vw !== vw || m.vh !== vh);
+    m.vw = vw; m.vh = vh;
+    if (refit || !m.fitted || changed) { fitMap(); return; }
+    clampMapView(); applyMapTransform();
+  }
+  function clampMapView(){
+    const m = state.map, vw = m.vw, vh = m.vh;
+    const W = m.W * m.s, H = m.H * m.s;
+    m.tx = clamp(m.tx, vw * 0.25 - W, vw * 0.75);
+    m.ty = clamp(m.ty, vh * 0.25 - H, vh * 0.75);
+  }
+  function applyMapTransform(){
+    const m = state.map; if (!m) return;
+    mapPlane.style.transform = 'translate(' + m.tx.toFixed(1) + 'px,' + m.ty.toFixed(1) + 'px) scale(' + m.s.toFixed(4) + ')';
+    updateOverlay();
+  }
+  function zoomMapAt(factor, cx, cy){
+    const m = state.map; if (!m) return;
+    m.anim = null;
+    const ns = clamp(m.s * factor, m.minS, m.maxS);
+    const k = ns / m.s;
+    m.tx = cx - (cx - m.tx) * k;
+    m.ty = cy - (cy - m.ty) * k;
+    m.s = ns;
+    clampMapView(); applyMapTransform();
+  }
+  function animateMapTo(tx, ty, s, dur){
+    const m = state.map; if (!m) return;
+    m.anim = { t0: performance.now(), from: { tx: m.tx, ty: m.ty, s: m.s }, to: { tx: tx, ty: ty, s: s }, dur: dur || 340 };
+  }
+  function stepMapAnim(){
+    const m = state.map; if (!m || !m.anim) return;
+    const a = m.anim;
+    const t = clamp((performance.now() - a.t0) / a.dur, 0, 1);
+    const e = 1 - Math.pow(1 - t, 3);
+    m.tx = a.from.tx + (a.to.tx - a.from.tx) * e;
+    m.ty = a.from.ty + (a.to.ty - a.from.ty) * e;
+    m.s = a.from.s + (a.to.s - a.from.s) * e;
+    if (t >= 1) m.anim = null;
+    applyMapTransform();
+  }
+  function setZone(zoneId){
+    const m = state.map; if (!m) return;
+    m.zone = zoneId;
+    zoneChipEls.forEach(b => { const on = b.dataset.zone === zoneId; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    if (zoneId === 'all') { fitMap(); return; }
+    const availH = m.vh - MAP_TOP_UI - 16;
+    if (zoneId === 'core') {
+      const pt = toPlane(ZONE_CORE.lat, ZONE_CORE.lng);
+      const ns = clamp(m.baseS * ZONE_CORE.zr, m.minS, m.maxS);
+      const targetY = MAP_TOP_UI + availH * 0.48;
+      const W = m.W * ns, H = m.H * ns;
+      let tx = m.vw / 2 - ns * pt.x, ty = targetY - ns * pt.y;
+      tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
+      ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
+      animateMapTo(tx, ty, ns, 380);
+      showToast('본관·생활관·식당 중심 구역을 확대했어요', 1500);
+      return;
+    }
+    // outer: 외곽 구역 시설 전체가 들어오도록 자동 핏
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    ZONE_OUTER_IDS.forEach(id => { const p = PLACES.find(x => x.id === id); if (!p) return; const q = toPlane(p.lat, p.lng); minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); });
+    const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+    const ns = clamp(Math.min((m.vw - 46) / bw, (availH - 54) / bh), m.minS, m.maxS);
+    const tx = (m.vw - bw * ns) / 2 - minX * ns;
+    const ty = MAP_TOP_UI + 16 + (availH - 32 - bh * ns) / 2 - minY * ns;
+    animateMapTo(tx, ty, ns, 380);
+    showToast('야영장·천문대·주차장·챌린지 외곽 구역을 한눈에 봅니다', 1600);
+  }
+
+  /* ---------- 위치 (파란 점) ---------- */
+  function getMapPos(){
+    if (state.mapGps) return { lat: state.mapGps.lat, lng: state.mapGps.lng, label: '현재 위치(GPS)', src: 'gps' };
+    const p = PRESETS.find(x => x.id === state.presetId) || PRESETS[1];
+    return { lat: p.lat, lng: p.lng, label: p.name, src: 'sim' };
+  }
+  function mapProjectPos(pos){
+    const q = toPlane(pos.lat, pos.lng);
+    const m = state.map;
+    return { x: clamp(q.x, 0, m.W), y: clamp(q.y, 0, m.H) };
+  }
+  function startMapGeo(){
+    if (state.mapGeoWatch != null || state.mapGeoState === 'ok') return;
+    if (!navigator.geolocation) { state.mapGeoState = 'denied'; updateMapLocUI(); return; }
+    state.mapGeoState = 'pending';
+    updateMapLocUI();
+    try {
+      state.mapGeoWatch = navigator.geolocation.watchPosition(pos => {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        if (haversine(lat, lng, CAMPUS_CENTER.lat, CAMPUS_CENTER.lng) > CAMPUS_RADIUS_M) {
+          state.mapGeoState = 'offcampus';
+          state.mapGps = null;
+        } else {
+          state.mapGeoState = 'ok';
+          state.mapGps = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0 };
+        }
+        updateMapLocUI(); updateOverlay();
+        if (state.selectedId) renderDestCard();
+      }, () => {
+        state.mapGeoState = 'denied';
+        state.mapGps = null;
+        updateMapLocUI(); updateOverlay();
+        if (state.selectedId) renderDestCard();
+      }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
+    } catch (err) {
+      state.mapGeoState = 'denied';
+      updateMapLocUI();
+    }
+  }
+  function updateMapLocUI(){
+    const st = state.mapGeoState;
+    let txt, sim = false;
+    const pr = PRESETS.find(x => x.id === state.presetId) || PRESETS[1];
+    if (st === 'ok' && state.mapGps) { txt = '현재 위치 · GPS'; }
+    else if (st === 'pending') { txt = '현재 위치 확인 중… · 시뮬레이션 기준'; sim = true; }
+    else if (st === 'offcampus') { txt = '캠퍼스 밖 GPS · 시뮬레이션 기준 위치(' + pr.name + ')'; sim = true; }
+    else { txt = '시뮬레이션 기준 위치 · ' + pr.name; sim = true; }
+    mapLocText.textContent = txt;
+    mapLocChip.classList.toggle('sim', sim);
+  }
+
+  /* ---------- 오버레이 갱신 (핀·파란 점·축척) ---------- */
+  function updateOverlay(){
+    const m = state.map; if (!m) return;
+    const s = m.s, zr = m.baseS ? s / m.baseS : 1;
+    const split = zr >= DORM_SPLIT_ZR;
+    if (split !== m.split) { m.split = split; mapViewport.classList.toggle('dorm-split', split); }
+    mapView.classList.toggle('zoomed', zr > 1.25);
+    const sel = state.selectedId;
+    const selP = sel ? PLACES.find(x => x.id === sel) : null;
+    const selIsDorm = !!(selP && selP.group === 'dorm');
+    const zone = m.zone || 'all';
+    PLACES.forEach(p => {
+      const el = pinEls[p.id]; if (!el) return;
+      const pt = toPlane(p.lat, p.lng);
+      const sx = m.tx + s * pt.x, sy = m.ty + s * pt.y;
+      el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+      let vis = true;
+      if (p.minZR) vis = (zr >= p.minZR) || (zone !== 'all' && p.zone === zone && !p.mini) || (p.id === sel);
+      if (p.mini && !split) vis = false;
+      el.style.display = vis ? '' : 'none';
+      el.classList.toggle('sel', p.id === sel);
+      let nolbl = false;
+      if (p.minZR && zr < MAP_LBL_ZR && p.id !== sel) nolbl = true;
+      if (p.lblZoom && zr < p.lblZoom && p.id !== sel) nolbl = true;
+      el.classList.toggle('nolbl', nolbl);
+      if (p.mini && p.id === sel) el.querySelector('.lbl').textContent = p.name;
+    });
+    if (dormClusterEl) {
+      const ids = PLACE_GROUPS.dorm;
+      let cx = 0, cy = 0;
+      ids.forEach(id => { const q = PLACES.find(x => x.id === id); const pt = toPlane(q.lat, q.lng); cx += pt.x; cy += pt.y; });
+      cx /= ids.length; cy /= ids.length;
+      dormClusterEl.style.transform = 'translate(' + (m.tx + s * cx).toFixed(1) + 'px,' + (m.ty + s * cy).toFixed(1) + 'px)';
+      dormClusterEl.style.display = split ? 'none' : '';
+      dormClusterEl.classList.toggle('sel', selIsDorm);
+      dormClusterEl.querySelector('.lbl').textContent = selIsDorm ? selP.name : '생활관 A~E동';
+    }
+    const mp = mapProjectPos(getMapPos());
+    mapMe.style.transform = 'translate(' + (m.tx + s * mp.x).toFixed(1) + 'px,' + (m.ty + s * mp.y).toFixed(1) + 'px)';
+    mapSpotEls.forEach(sp => { sp.el.style.transform = 'translate(' + (m.tx + s * sp.x).toFixed(1) + 'px,' + (m.ty + s * sp.y).toFixed(1) + 'px)'; });
+    // 축척 막대
+    const meters = 72 / s;
+    const nice = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(v => v >= meters) || 1000;
+    mapScaleBar.style.width = (nice * s).toFixed(1) + 'px';
+    mapScaleTxt.textContent = nice >= 1000 ? (nice / 1000) + 'km' : nice + 'm';
+  }
+
+  /* ---------- 목적지 선택 · 하단 카드 ---------- */
+  function nearestDormId(pos){
+    let best = null;
+    PLACES.filter(p => p.group === 'dorm').forEach(p => {
+      const d = haversine(pos.lat, pos.lng, p.lat, p.lng);
+      if (!best || d < best.d) best = { id: p.id, d: d };
+    });
+    return best ? best.id : 'dorm_a';
+  }
+  function walkTxt(distM){
+    const mins = Math.max(1, Math.round(distM / 75));
+    if (mins >= 60) { const h = Math.floor(mins / 60), r = mins % 60; return '약 ' + h + '시간' + (r ? ' ' + r + '분' : ''); }
+    return '약 ' + mins + '분';
+  }
+  function selectPlace(id, opts){
+    opts = opts || {};
+    const p = PLACES.find(x => x.id === id);
+    if (!p) return;
+    const m = state.map;
+    const zr = m ? m.s / m.baseS : 1;
+    state.selectedId = id;
+    syncMapSelection();
+    renderDestCard();
+    showDestCard();
+    if (opts.pan !== false) {
+      const hidden = (p.mini && zr < DORM_SPLIT_ZR) || (p.minZR && zr < p.minZR);
+      if (hidden) revealPlace(id); else ensureMapPinVisible(id);
+    }
+  }
+  function clearSelection(){
+    if (!state.selectedId) return;
+    state.selectedId = null;
+    syncMapSelection();
+    hideDestCard();
+  }
+  function syncMapSelection(){
+    const sel = state.selectedId;
+    const selP = sel ? PLACES.find(x => x.id === sel) : null;
+    PLACES.forEach(p => { if (pinEls[p.id]) pinEls[p.id].classList.toggle('sel', p.id === sel); });
+    const selIsDorm = !!(selP && selP.group === 'dorm');
+    if (dormClusterEl) {
+      dormClusterEl.classList.toggle('sel', selIsDorm);
+      dormClusterEl.querySelector('.lbl').textContent = selIsDorm ? selP.name : '생활관 A~E동';
+    }
+    Object.keys(mapBuildingEls).forEach(id => mapBuildingEls[id].classList.toggle('sel', id === sel));
+    let chipId = sel;
+    if (selIsDorm) chipId = 'dorm';
+    quickChipEls.forEach(c => {
+      const on = !!chipId && c.dataset.id === chipId;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on && c.scrollIntoView) { try { c.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* noop */ } }
+    });
+  }
+  function renderDestCard(){
+    const id = state.selectedId; if (!id) return;
+    const p = PLACES.find(x => x.id === id); if (!p) return;
+    const pos = getMapPos();
+    const d = haversine(pos.lat, pos.lng, p.lat, p.lng);
+    const f = fmtDist(d);
+    dcName.textContent = p.name;
+    dcDesc.textContent = p.desc || p.badge;
+    dcIcon.textContent = p.icon || '📍';
+    dcIcon.style.borderColor = p.accent;
+    dcDistNum.textContent = f.num;
+    dcDistUnit.textContent = f.unit;
+    dcWalk.textContent = walkTxt(d);
+    dcFrom.textContent = pos.src === 'gps' ? '현재 GPS 위치 기준' : '시뮬레이션 기준 위치(' + pos.label + ') 기준';
+    destCard.dataset.place = id;
+  }
+  function showDestCard(){
+    destCard.classList.add('show');
+    destCard.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('map-selected');
+    const m = state.map;
+    if (m) m.vh = mapViewport.clientHeight || m.vh;
+  }
+  function hideDestCard(){
+    destCard.classList.remove('show');
+    destCard.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('map-selected');
+  }
+  function revealPlace(id){
+    const m = state.map; if (!m) return;
+    const p = PLACES.find(x => x.id === id); if (!p) return;
+    const zr = m.s / m.baseS;
+    let zrT = zr;
+    if (p.mini) zrT = Math.max(zr, DORM_SPLIT_ZR + 0.35);
+    else if (p.minZR && zr < p.minZR) zrT = Math.max(zr, p.minZR + 0.35);
+    const pt = toPlane(p.lat, p.lng);
+    const ns = clamp(m.baseS * zrT, m.minS, m.maxS);
+    const safeTop = MAP_TOP_UI + 14;
+    const bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
+    const cx = m.vw / 2, cy = (safeTop + bottomSafe) / 2;
+    const W = m.W * ns, H = m.H * ns;
+    let tx = cx - ns * pt.x, ty = cy - ns * pt.y;
+    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
+    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
+    animateMapTo(tx, ty, ns, 340);
+  }
+  function ensureMapPinVisible(id){
+    const m = state.map; if (!m) return;
+    const p = PLACES.find(x => x.id === id); if (!p) return;
+    const pt = toPlane(p.lat, p.lng);
+    const sx = m.tx + m.s * pt.x, sy = m.ty + m.s * pt.y;
+    const topSafe = MAP_TOP_UI + 12, bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
+    const leftSafe = 48, rightSafe = m.vw - 48;
+    if (sx >= leftSafe && sx <= rightSafe && sy >= topSafe && sy <= bottomSafe) return;
+    const targetX = m.vw / 2, targetY = (topSafe + bottomSafe) / 2;
+    let tx = m.tx + (targetX - sx), ty = m.ty + (targetY - sy);
+    const W = m.W * m.s, H = m.H * m.s;
+    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
+    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
+    animateMapTo(tx, ty, m.s, 320);
+  }
+  function onQuickChip(id){
+    if (id === 'dorm') selectPlace(nearestDormId(getMapPos()), { pan: true });
+    else selectPlace(id, { pan: true });
+  }
+  function onDormClusterClick(){
+    const m = state.map; if (!m) return;
+    const ids = PLACE_GROUPS.dorm.concat(['store']);
+    let cx = 0, cy = 0;
+    ids.forEach(id => { const q = PLACES.find(x => x.id === id); const pt = toPlane(q.lat, q.lng); cx += pt.x; cy += pt.y; });
+    cx /= ids.length; cy /= ids.length;
+    const ns = clamp(Math.max(m.s, m.baseS * (DORM_SPLIT_ZR + 0.4)), m.minS, m.maxS);
+    const safeTop = MAP_TOP_UI + 14, bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
+    const targetY = (safeTop + bottomSafe) / 2;
+    const W = m.W * ns, H = m.H * ns;
+    let tx = m.vw / 2 - ns * cx, ty = targetY - ns * cy;
+    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
+    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
+    animateMapTo(tx, ty, ns, 380);
+    selectPlace(nearestDormId(getMapPos()), { pan: false });
+    showToast('생활관 A~E동을 확대했어요 · 원하는 동을 탭하세요', 1700);
+  }
+
+  /* ---------- 지도 입력 (드래그·핀치·휠·버튼) ---------- */
+  const mapPtrs = new Map();
+  let mapDrag = null, suppressPinClick = false;
+
+  function mapLocal(e){
+    const r = mapViewport.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  mapViewport.addEventListener('pointerdown', e => {
+    if (state.view !== 'map') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    suppressPinClick = false;
+    mapPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (state.map) state.map.anim = null;
+    if (mapPtrs.size === 1) {
+      mapDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: state.map.tx, ty: state.map.ty, moved: false };
+    } else if (mapPtrs.size === 2) {
+      const pts = Array.from(mapPtrs.values());
+      mapDrag = { pinch: true, d0: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)), s0: state.map.s, cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2, tx0: state.map.tx, ty0: state.map.ty };
+      suppressPinClick = true;
+    }
+  });
+  window.addEventListener('pointermove', e => {
+    if (state.view !== 'map' || !mapPtrs.has(e.pointerId)) return;
+    mapPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const m = state.map; if (!m || !mapDrag) return;
+    if (mapPtrs.size >= 2 && mapDrag.pinch) {
+      const pts = Array.from(mapPtrs.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+      const ns = clamp(mapDrag.s0 * (d / mapDrag.d0), m.minS, m.maxS);
+      const k = ns / mapDrag.s0;
+      m.s = ns;
+      m.tx = cx - (mapDrag.cx - mapDrag.tx0) * k;
+      m.ty = cy - (mapDrag.cy - mapDrag.ty0) * k;
+      clampMapView(); applyMapTransform();
+    } else if (!mapDrag.pinch && e.pointerId === mapDrag.id) {
+      const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
+      if (!mapDrag.moved && Math.hypot(dx, dy) > 6) { mapDrag.moved = true; suppressPinClick = true; mapViewport.classList.add('dragging'); }
+      if (mapDrag.moved) {
+        m.tx = mapDrag.tx + dx; m.ty = mapDrag.ty + dy;
+        clampMapView(); applyMapTransform();
+      }
+    }
+  });
+  function endMapPointer(e){
+    if (!mapPtrs.has(e.pointerId)) return;
+    mapPtrs.delete(e.pointerId);
+    if (mapPtrs.size === 0) { mapDrag = null; mapViewport.classList.remove('dragging'); }
+    else if (mapPtrs.size === 1) {
+      const ent = Array.from(mapPtrs.entries())[0];
+      mapDrag = { id: ent[0], x: ent[1].x, y: ent[1].y, tx: state.map.tx, ty: state.map.ty, moved: true };
+    }
+  }
+  window.addEventListener('pointerup', endMapPointer);
+  window.addEventListener('pointercancel', endMapPointer);
+  mapViewport.addEventListener('wheel', e => {
+    if (state.view !== 'map') return;
+    e.preventDefault();
+    const p = mapLocal(e);
+    zoomMapAt(e.deltaY < 0 ? 1.16 : 1 / 1.16, p.x, p.y);
+  }, { passive: false });
+  mapViewport.addEventListener('click', e => {
+    if (state.view !== 'map' || suppressPinClick) return;
+    if (e.target && e.target.closest && e.target.closest('.mapPin')) return;
+    clearSelection();
+  });
+  mapZoomIn.addEventListener('click', () => { const m = state.map; zoomMapAt(1.5, m.vw / 2, m.vh * 0.44); });
+  mapZoomOut.addEventListener('click', () => { const m = state.map; zoomMapAt(1 / 1.5, m.vw / 2, m.vh * 0.44); });
+  mapResetBtn.addEventListener('click', () => { setZone('all'); showToast('수련원 전체 지도를 한눈에 봅니다', 1300); });
+  mapInfoBtn.addEventListener('click', openSheet);
+  dcClose.addEventListener('click', clearSelection);
+  dcArBtn.addEventListener('click', () => enterARFromMap('camera'));
+  dcSimBtn.addEventListener('click', () => enterARFromMap('sim'));
+  mapBackBtn.addEventListener('click', () => setView('map'));
+
+  /* ---------- 뷰 전환: 지도 ↔ AR ---------- */
+  function setView(v){
+    state.view = v;
+    document.body.classList.toggle('view-map', v === 'map');
+    document.body.classList.toggle('view-ar', v === 'ar');
+    if (v === 'map') {
+      if (state.camStream) stopCamera(true);
+      if (state.tab !== 'outdoor') setTab('outdoor');
+      mapPtrs.clear(); mapDrag = null; mapViewport.classList.remove('dragging');
+      resizeMap(false);
+      startMapGeo();
+      updateMapLocUI();
+      syncMapSelection();
+      if (state.selectedId) { renderDestCard(); showDestCard(); } else hideDestCard();
+      applyMapTransform();
+    } else {
+      resize();
+      if (state.source !== 'camera') setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
+    }
+  }
+
+  function enterARFromMap(mode){
+    const id = state.selectedId || (state.destId !== 'all' ? state.destId : null);
+    if (!id) return;
+    setDestDirect(id);
+    if (state.camStream) stopCamera(true);
+    setView('ar');
+    if (mode === 'camera') {
+      startCamera();
+    } else {
+      state.startSeq++;
+      stopCamera(true);
+      setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
+      showToast('시뮬레이션으로 먼저 체험합니다', 1500);
+    }
   }
 
   /* =========================================================
@@ -1006,6 +1871,11 @@
     });
     recomputeDerived();
     rebuildCoordTable();
+    if (state.map) {
+      buildMapBuildings();
+      updateOverlay();
+      if (state.view === 'map' && state.selectedId) renderDestCard();
+    }
   }
 
   /* =========================================================
@@ -1103,6 +1973,32 @@
     hideDragHint();
     if (!state.sensorLive) animateHeadingTo(der.b, 520);
     showToast('목적지: ' + der.p.name + ' · ' + fmtDist(der.d).txt, 1500);
+  }
+
+  // 지도에서 고른 시설을 정확히 그 시설로 목적지 지정(생활관 A~E동 개별 포함)
+  function setDestDirect(placeId){
+    const p = PLACES.find(x => x.id === placeId);
+    if (!p) return;
+    state.destId = placeId;
+    let chip = placeId;
+    if (p.group === 'dorm') chip = 'dorm';
+    if (!DEST_CHIPS.some(c => c.id === chip)) chip = '__none';
+    state.destChip = chip;
+    chipEls.forEach(c => {
+      const on = c.dataset.id === chip;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on && c.scrollIntoView) {
+        try { c.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { /* noop */ }
+      }
+    });
+    const der = state.derived.find(d => d.p.id === placeId);
+    if (!der) return;
+    updateDestStatic(der);
+    updateDestLive();
+    destBanner.classList.add('show');
+    hideDragHint();
+    if (!state.sensorLive) animateHeadingTo(der.b, 520);
   }
 
   function updateDestStatic(der){
@@ -1232,19 +2128,6 @@
     }
   }
 
-  /* ---------- 시작 오버레이 ---------- */
-  function setStartBusy(busy){
-    startBtn.disabled = !!busy;
-    startBtnLabel.textContent = busy ? '카메라 준비 중…' : '📷 AR 길안내 시작하기';
-  }
-  function showStartOverlay(msg, warn){
-    document.body.classList.add('overlay-on');
-    startStatus.textContent = msg || '';
-    startStatus.classList.toggle('warn', !!warn);
-    setStartBusy(false);
-  }
-  function hideStartOverlay(){ document.body.classList.remove('overlay-on'); }
-
   let orientGestureArmed = false;
   function armOrientationGesture(){
     // iOS 등 제스처 없이 방위 센서 권한을 받을 수 없는 환경: 첫 탭에서 한 번 더 요청
@@ -1263,13 +2146,10 @@
     document.addEventListener('pointerdown', h, true);
   }
 
-  async function startCamera(opts){
-    opts = opts || {};
-    const isAuto = !!opts.auto;
+  // 지도 카드의 [📷 AR로 길 찾기] 또는 AR 화면의 카메라 버튼 → 실제 카메라 AR 시작
+  async function startCamera(){
     const seq = ++state.startSeq;
-    if (!isAuto) state.simChosen = false;
     camBtn.disabled = true;
-    if (isAuto) setStartBusy(true);
     const orientPromise = requestOrientationPermission();   // iOS: 사용자 제스처 안에서 즉시 호출
     let stream = null;
     try {
@@ -1282,24 +2162,16 @@
       });
     } catch (err) {
       camBtn.disabled = false;
-      if (seq !== state.startSeq) return;      // 그 사이 다른 시도/시뮬레이션 선택
+      if (seq !== state.startSeq) return;      // 그 사이 다른 시도/중지
       state.source = 'sim';
       state.sensorLive = false;
-      if (isAuto) {
-        // 자동 시작은 브라우저 정책상 대개 차단됨(제스처 필요) → 시작 오버레이의 큰 버튼으로 1탭 시작
-        showStartOverlay('버튼을 누르면 카메라 AR이 바로 시작돼요', true);
-        return;
-      }
-      hideStartOverlay();
-      setStartBusy(false);
       setBanner('warn', '카메라를 켤 수 없어 시뮬레이션 체험 모드로 전환했어요 · ' + camFailReason(err));
       showToast('시뮬레이션 체험 모드로 이어집니다', 1700);
       return;
     }
-    if (state.simChosen || seq !== state.startSeq) {
+    if (seq !== state.startSeq) {
       try { stream.getTracks().forEach(t => t.stop()); } catch (e) { /* noop */ }
       camBtn.disabled = false;
-      setStartBusy(false);
       return;
     }
 
@@ -1313,8 +2185,6 @@
       camBtn.classList.add('on');
       camBtn.setAttribute('aria-pressed', 'true');
       camBtn.querySelector('.camLabel').textContent = '카메라 끄기';
-      hideStartOverlay();
-      setStartBusy(false);
       hideDragHint();
       updateCamBanner();
       startGeolocation();
@@ -1329,8 +2199,6 @@
       }
     } catch (err) {
       stopCamera(true);
-      hideStartOverlay();
-      setStartBusy(false);
       setBanner('warn', '카메라를 켤 수 없어 시뮬레이션 체험 모드로 전환했어요 · ' + camFailReason(err));
     } finally {
       camBtn.disabled = false;
@@ -1338,6 +2206,7 @@
   }
 
   function stopCamera(silent){
+    state.startSeq++;
     if (state.camStream) {
       try { state.camStream.getTracks().forEach(t => t.stop()); } catch (e) { /* noop */ }
       state.camStream = null;
@@ -1367,15 +2236,6 @@
     if (state.camStream) stopCamera(false);
     else startCamera();
   }
-
-  startBtn.addEventListener('click', () => startCamera());
-  simLink.addEventListener('click', () => {
-    state.simChosen = true;
-    state.startSeq++;
-    hideStartOverlay();
-    setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
-    showToast('시뮬레이션 체험 모드 · 드래그로 둘러보세요', 1600);
-  });
 
   /* =========================================================
      탭 전환 · 실내 표지판 AR
@@ -1496,6 +2356,7 @@
      ========================================================= */
   function resize(){
     const r = stage.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;   // 지도(첫 화면)에서는 AR 캔버스가 숨겨져 있음
     VW = Math.max(1, Math.round(r.width));
     VH = Math.max(1, Math.round(r.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -2317,6 +3178,7 @@
 
   function loop(){
     requestAnimationFrame(loop);
+    if (state.view !== 'ar') { stepMapAnim(); return; }   // 첫 화면 지도: 지도 애니메이션만 처리
 
     if (state.anim) {
       const a = state.anim;
@@ -2590,7 +3452,7 @@
     adminManualHint.classList.toggle('warn', !!warn);
     if (warn) return;
     if (!cur) { adminManualHint.textContent = '위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)'; return; }
-    const srcTxt = cur.src === 'manual' ? '직접 입력한 좌표' : (cur.src === 'gps' ? '현장 GPS로 저장한 좌표' : (cur.src === 'real' ? '기본 좌표 · 실측' : '기본 좌표 · 시연용 추정'));
+    const srcTxt = cur.src === 'manual' ? '직접 입력한 좌표' : (cur.src === 'gps' ? '현장 GPS로 저장한 좌표' : '기본 좌표 · 실측(지도·사진 보정)');
     adminManualHint.textContent = '현재 값: ' + srcTxt + ' · 바꿔서 [💾 입력한 좌표 저장]을 누르면 바로 반영됩니다.';
   }
 
@@ -2619,8 +3481,8 @@
     persistOverrides();
     applyOverrides();
     adminRefresh();
-    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (직접 입력 · AR에 바로 반영)', false);
-    showToast('💾 ' + placeName(id) + ' 좌표 저장 · AR 거리·방향에 반영', 1900);
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (직접 입력 · 지도·AR에 바로 반영)', false);
+    showToast('💾 ' + placeName(id) + ' 좌표 저장 · 지도 핀·AR 거리·방향에 반영', 1900);
   }
 
   function openAdmin(){
@@ -2646,8 +3508,8 @@
     persistOverrides();
     applyOverrides();
     adminRefresh();
-    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (AR에 바로 반영)', false);
-    showToast('📍 ' + placeName(id) + ' 좌표 저장 · AR 거리·방향에 반영', 1900);
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (지도·AR에 바로 반영)', false);
+    showToast('📍 ' + placeName(id) + ' 좌표 저장 · 지도 핀·AR 거리·방향에 반영', 1900);
   }
 
   function copyAdminCoords(){
@@ -2677,7 +3539,6 @@
   }
 
   topAdminBtn.addEventListener('click', openAdmin);
-  startAdminBtn.addEventListener('click', openAdmin);
   adminClose.addEventListener('click', closeAdmin);
   adminBackdrop.addEventListener('click', closeAdmin);
   adminSave.addEventListener('click', saveAdminCoord);
@@ -2713,16 +3574,23 @@
     state.destChip = 'all';
     state.source = 'sim';
     state.tab = 'outdoor';
+    state.selectedId = null;
+    state.view = 'map';
     az.value = '310';
     az.disabled = false;
 
-    applyOverrides();      // localStorage의 현장 GPS 좌표 반영 + 거리 계산 + 좌표표 생성
+    buildQuickChips();
+    buildZoneRow();
+    buildMap();             // 첫 화면: 수련원 전체 지도 (지형 SVG · 건물 발자국 · 핀 · 스팟)
+    applyOverrides();      // localStorage의 현장 GPS 좌표 반영 + 거리 계산 + 좌표표 + 지도 반영
+
     resize();
-    window.addEventListener('resize', resize);
+    setView('map');         // 기본 첫 화면 = 전체 지도 (카메라 권한 요청 없음)
+
+    window.addEventListener('resize', () => { resize(); if (state.view === 'map') resizeMap(true); });
     if (window.ResizeObserver) {
-      try { new ResizeObserver(resize).observe(stage); } catch (e) { /* noop */ }
+      try { new ResizeObserver(() => { resize(); }).observe(stage); } catch (e) { /* noop */ }
     }
-    setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
     setTimeout(() => { hideDragHint(); }, 9000);
 
     // URL 파라미터 ?admin=1 → 관리자 패널 바로 열기
@@ -2732,10 +3600,6 @@
     } catch (e) { /* noop */ }
 
     requestAnimationFrame(loop);
-
-    // 열자마자 바로 카메라 AR 시작 시도 (브라우저 정책상 막히면 시작 오버레이의 큰 버튼으로 1탭 시작)
-    document.body.classList.add('overlay-on');
-    startCamera({ auto: true });
   }
 
   init();
