@@ -313,7 +313,7 @@
   .inArrow.small .txt small{font-size:9px}
 
   /* ---------- toast ---------- */
-  #toast{position:absolute;left:50%;bottom:186px;transform:translate(-50%,8px);z-index:40;pointer-events:none;opacity:0;
+  #toast{position:absolute;left:50%;bottom:186px;transform:translate(-50%,8px);z-index:80;pointer-events:none;opacity:0;
     font-size:11px;font-weight:700;color:#eaf7ff;background:rgba(6,18,30,.9);border:1px solid rgba(103,232,249,.45);
     border-radius:999px;padding:8px 14px;backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.45);
     white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s, transform .25s}
@@ -340,17 +340,101 @@
   .sheetBody td .src{display:inline-block;font-size:8.5px;font-weight:800;border-radius:5px;padding:1px 5px;white-space:nowrap}
   .src.real{background:rgba(52,211,153,.18);color:#8bf0c9;border:1px solid rgba(52,211,153,.45)}
   .src.demo{background:rgba(251,146,60,.16);color:#ffc48f;border:1px solid rgba(251,146,60,.4)}
+  .src.gps{background:rgba(34,211,238,.18);color:#9fe9f7;border:1px solid rgba(34,211,238,.5)}
   .sheetBtns{display:flex;gap:8px;margin-top:4px}
   .sheetBtns button{flex:1;border-radius:12px;padding:11px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#e8f4fc}
   .sheetBtns button.primary{border-color:rgba(103,232,249,.6);background:linear-gradient(135deg, rgba(14,116,144,.7), rgba(8,145,178,.55));color:#fff}
   .fine{font-size:10.5px!important;color:#8ea6b9!important}
+
+  /* ---------- top-right actions (+ small admin gear) ---------- */
+  .topActions{display:flex;align-items:center;gap:6px;flex:none;pointer-events:none}
+  .topActions > *{pointer-events:auto}
+  #adminBtn{flex:none;width:32px;height:32px;border-radius:50%;cursor:pointer;display:grid;place-items:center;font-size:14px;
+    opacity:.5;color:#d9ecf8;border:1px solid var(--line);background:var(--glass);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+  #adminBtn:active{opacity:.9}
+  body.overlay-on #topbar{visibility:hidden}
+
+  /* ---------- 가상 위치 프리셋: 시뮬레이션 모드에서만 ---------- */
+  body.cam-on #locPresets{display:none}
+
+  /* ---------- start overlay ---------- */
+  #startOverlay{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(14,116,144,.42), transparent 60%),
+      radial-gradient(90% 60% at 50% 100%, rgba(251,146,60,.14), transparent 62%),
+      linear-gradient(180deg, #04101a 0%, #061826 48%, #04101a 100%)}
+  body.overlay-on #startOverlay{display:flex}
+  #startOverlay .startCard{width:min(100%,360px);display:flex;flex-direction:column;align-items:center}
+  .startLogo{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;margin-bottom:16px;
+    background:linear-gradient(150deg, rgba(34,211,238,.22), rgba(8,145,178,.14));border:1px solid rgba(103,232,249,.5);
+    box-shadow:0 18px 44px rgba(0,0,0,.45), 0 0 40px rgba(34,211,238,.18)}
+  .startLogo svg{width:42px;height:42px}
+  .startEyebrow{font-size:11px;font-weight:800;letter-spacing:.08em;color:#9fe9f7}
+  #startOverlay h2{margin:8px 0 0;font-size:24px;line-height:1.3;letter-spacing:-.03em;font-weight:800;color:#fff}
+  #startOverlay .startDesc{margin:12px 0 0;font-size:12.5px;line-height:1.6;color:#b9cee0;word-break:keep-all}
+  #startBtn{margin-top:26px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(135deg,#0e7490,#0891b2);border:1px solid rgba(103,232,249,.7);color:#fff;
+    font-size:17px;font-weight:800;letter-spacing:-.02em;padding:18px 20px;border-radius:18px;
+    box-shadow:0 16px 36px rgba(8,145,178,.45);transition:transform .12s, opacity .2s}
+  #startBtn:active{transform:scale(.98)}
+  #startBtn[disabled]{opacity:.72;cursor:default}
+  #startStatus{margin-top:10px;min-height:16px;font-size:11.5px;font-weight:700;color:#8fe9f7}
+  #startStatus.warn{color:#ffd7b3}
+  #simLink{margin-top:12px;border:0;background:transparent;color:#a8bccf;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px}
+  #startOverlay .startFine{margin:16px 0 0;font-size:10.5px;line-height:1.55;color:#7f97ab}
+  #startAdminBtn{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;cursor:pointer;
+    display:grid;place-items:center;font-size:14px;opacity:.42;color:#d9ecf8;
+    border:1px solid rgba(255,255,255,.16);background:rgba(7,18,30,.5)}
+  #startAdminBtn:active{opacity:.8}
+
+  /* ---------- admin sheet (현장 GPS 좌표 찍기) ---------- */
+  #adminBackdrop{position:absolute;inset:0;z-index:70;background:rgba(2,8,14,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+  #adminSheet{position:absolute;left:0;right:0;bottom:0;z-index:71;max-height:86%;display:flex;flex-direction:column;
+    background:linear-gradient(180deg, rgba(10,25,40,.99), rgba(5,14,24,.995));border:1px solid rgba(103,232,249,.34);border-bottom:0;
+    border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);
+    transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.25,1);visibility:hidden}
+  body.admin-open #adminBackdrop{opacity:1;pointer-events:auto}
+  body.admin-open #adminSheet{transform:none;visibility:visible}
+  .adminHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 16px 0;flex:none}
+  .adminHead h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .adminClose{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#dbe9f4;font-size:12px;font-weight:800;cursor:pointer}
+  .adminBody{overflow-y:auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+  .adminIntro{margin:0;font-size:11.5px;line-height:1.55;color:#c6d8e7}
+  .adminGps{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:#d9fff4;background:rgba(6,30,26,.7);border:1px solid rgba(52,211,153,.4);border-radius:12px;padding:9px 11px;line-height:1.4}
+  .adminGps.wait{color:#c9f7ff;background:rgba(5,28,40,.74);border-color:rgba(34,211,238,.45)}
+  .adminGps.err{color:#ffe6d1;background:rgba(46,25,7,.78);border-color:rgba(251,146,60,.55)}
+  .adminGps .gdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .adminGps.wait .gdot{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .adminGps.err .gdot{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+  .adminLbl{font-size:10.5px;font-weight:800;color:var(--cyan2);letter-spacing:.01em;margin-top:2px}
+  #adminTarget{width:100%;border:1px solid rgba(103,232,249,.4);background:rgba(8,22,36,.9);color:#eef8fe;font-size:13px;font-weight:700;
+    padding:11px 10px;border-radius:12px;font-family:inherit}
+  #adminTarget optgroup{color:#7f97ab;font-weight:700}
+  #adminTarget option{color:#eef8fe;background:#081624}
+  .adminBtn{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#e8f4fc;font-size:13px;font-weight:800;
+    padding:13px 12px;border-radius:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+  .adminBtn.primary{border-color:rgba(103,232,249,.65);background:linear-gradient(135deg, rgba(14,116,144,.8), rgba(8,145,178,.62));color:#fff}
+  .adminBtn[disabled]{opacity:.5;cursor:default}
+  .adminBtn.danger{border-color:rgba(251,146,60,.45);color:#ffd7b3;background:rgba(251,146,60,.1)}
+  .adminBtns{display:flex;gap:7px}
+  .adminStatus{min-height:16px;font-size:11px;font-weight:700;color:#8fe9f7}
+  .adminStatus.warn{color:#ffd7b3}
+  .adminList{display:flex;flex-direction:column;gap:5px}
+  .adminRow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:7px 9px}
+  .adminRow .an{flex:1;min-width:0;font-size:11.5px;font-weight:800;color:#eef8fe;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adminRow .ac{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:9.5px;color:#9fe9f7;white-space:nowrap}
+  .adminRow .ar{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#cfe2f0;font-size:9.5px;font-weight:800;padding:4px 7px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .adminPreview{width:100%;min-height:96px;resize:vertical;border:1px solid rgba(103,232,249,.28);border-radius:12px;background:rgba(4,14,24,.85);
+    color:#cfe4f2;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:10px;line-height:1.5;padding:9px 10px;white-space:pre}
 
   @media (prefers-reduced-motion:reduce){
     .scanLine,.inArrow .inner{animation:none}
   }
 </style>
 </head>
-<body class="tab-outdoor">
+<body class="tab-outdoor overlay-on">
 <aside class="desk-side" aria-label="시제품 소개">
   <div class="eyebrow"><span class="live-dot"></span>WebAR PROTOTYPE · 단독 HTML · 외부 전송 0건</div>
   <h1>국립중앙청소년수련원<br><span>AR 이정표</span> 시제품</h1>
@@ -358,7 +442,7 @@
   <ul>
     <li><b>실외 AR</b> — 시뮬레이션 파노라마 또는 실제 카메라·GPS·방위 센서로 AR 이정표 카드, 레이더 미니맵, 바닥 3D 유도 화살표를 표시합니다.</li>
     <li><b>실내 표지판 AR</b> — 3종 가상 표지판(층별 안내판·복도 갈림길·호실)을 인식하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
-    <li><b>위치 프리셋</b> — 정문 주차장 / 본관 앞 광장 / 생활관 갈림길을 오가며 거리·방향이 실시간으로 다시 계산됩니다.</li>
+    <li><b>위치 프리셋</b> — 시뮬레이션 전용. 정문 주차장 / 본관 앞 광장 / 생활관 갈림길을 오가며 거리·방향이 실시간으로 다시 계산됩니다.</li>
   </ul>
   <button id="fullBtn" class="deskBtn" type="button">전체 화면으로 보기</button>
   <p class="fine">좌측 프레임은 390px 스마트폰 세로 화면 기준입니다. 카메라·위치·사진은 기기 안에서만 처리되며 어디에도 전송되지 않습니다.</p>
@@ -395,12 +479,15 @@
         <div class="t2"><em>AR</em> 이정표 <span style="font-weight:600;color:#a8bccf;font-size:9.5px">WebAR</span></div>
       </div>
     </div>
-    <button id="camBtn" type="button" aria-pressed="false" title="실제 카메라·센서로 AR 보기">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.2"/>
-      </svg>
-      <span class="camLabel">실제 카메라 AR 켜기</span>
-    </button>
+    <div class="topActions">
+      <button id="camBtn" type="button" aria-pressed="false" title="실제 카메라·센서로 AR 보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 8.5h3l1.5-2h7L17 8.5h3v10H4z"/><circle cx="12" cy="13.2" r="3.2"/>
+        </svg>
+        <span class="camLabel">실제 카메라 AR 켜기</span>
+      </button>
+      <button id="adminBtn" type="button" aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
+    </div>
   </header>
 
   <div id="banner" class="sim" role="status" aria-live="polite"><span class="dot"></span><span id="bannerText">시뮬레이션 체험 모드 · 드래그로 둘러보세요</span></div>
@@ -429,6 +516,27 @@
       <div class="dbMain"><span class="dbDist" id="dbDist">0m</span><span class="dbDir" id="dbDir">정면</span></div>
     </div>
     <button id="dbClose" class="dbClose" type="button" aria-label="목적지 해제">✕</button>
+  </div>
+
+  <!-- 시작 오버레이: 열자마자 카메라 AR 자동 시작, 막히면 1탭 시작 버튼 -->
+  <div id="startOverlay" role="dialog" aria-modal="true" aria-label="AR 길안내 시작">
+    <button id="startAdminBtn" type="button" aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
+    <div class="startCard">
+      <div class="startLogo" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14.5" fill="rgba(34,211,238,.14)" stroke="#22d3ee" stroke-width="1.4"/>
+          <path d="M16 5.5 21 16h-3.1l-1.9 9-1.9-9H11Z" fill="#67e8f9"/>
+          <circle cx="16" cy="16" r="2" fill="#07131d"/>
+        </svg>
+      </div>
+      <div class="startEyebrow">국립중앙청소년수련원 · WebAR 이정표</div>
+      <h2>카메라를 비추면<br>건물 방향과 거리가 보여요</h2>
+      <p class="startDesc">후면 카메라 · GPS · 방위 센서로 본관, 대강당, 식당, 생활관까지 가는 길을 AR 이정표로 안내합니다.</p>
+      <button id="startBtn" class="startBtn" type="button"><span id="startBtnLabel">📷 AR 길안내 시작하기</span></button>
+      <div id="startStatus" class="startStatus" role="status" aria-live="polite">카메라 · 위치 권한을 허용해 주세요…</div>
+      <button id="simLink" type="button">시뮬레이션으로 먼저 체험하기</button>
+      <p class="startFine">카메라 영상과 위치는 기기 안에서만 처리되며 어디에도 저장·전송되지 않습니다.</p>
+    </div>
   </div>
 
   <section id="indoorPanel" aria-label="실내 표지판 스캔">
@@ -500,17 +608,41 @@
       <p class="fine">실측: OpenStreetMap 건물·시설·주차장 표기와 공개 지도 장소 좌표(2026-12-21 조회). 시연용: 실측 앵커(본관·생활관·제2주차장·천문대·야영장)를 기준으로 실제 배치를 가정해 배치한 상대 좌표입니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
       <h3>사용 방법</h3>
       <ul>
+        <li><b>시작</b> — 페이지를 열면 실제 카메라 AR을 자동으로 시작합니다. 브라우저 정책상 막히면 시작 화면의 <b>[📷 AR 길안내 시작하기]</b> 버튼 한 번으로 켜지고, <b>시뮬레이션으로 먼저 체험하기</b>를 누르면 그림 시뮬레이션으로 들어갑니다.</li>
         <li><b>시뮬레이션 모드</b> — 화면 좌우 드래그 또는 하단 방위각 슬라이더(0°~360°)로 주변을 둘러봅니다. 시야 ±40° 안의 건물이 AR 카드로 뜹니다.</li>
-        <li><b>목적지 선택</b> — 상단 칩(대강당·식당·생활관·강의실 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다.</li>
-        <li><b>위치 프리셋</b> — 정문 주차장 / 본관 앞 광장 / 생활관 갈림길을 누르면 거리·방향이 재계산됩니다.</li>
+        <li><b>목적지 선택</b> — 상단 칩(대강당·식당·생활관·강의실 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다. <b>생활관</b> 칩은 현재 위치에서 가장 가까운 생활관 동(A~E동)을 안내합니다.</li>
+        <li><b>위치 프리셋</b> — 정문 주차장 / 본관 앞 광장 / 생활관 갈림길은 <b>시뮬레이션 모드에서만</b> 보입니다. 실제 카메라 AR이 켜지면 자동으로 숨겨집니다.</li>
         <li><b>실제 카메라 AR</b> — HTTPS 호스팅에서 후면 카메라·GPS·방위 센서를 사용합니다. 실패하면 시뮬레이션 모드로 자동 전환합니다.</li>
         <li><b>실내 표지판 AR</b> — 가상 표지판 3종 또는 사진을 스캔하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
       </ul>
-      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 실제 카메라 AR 모드에서만 사용합니다.</p>
+      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관됩니다.</p>
       <div class="sheetBtns">
         <button id="fullBtn2" type="button" class="primary">전체 화면으로 보기</button>
         <button id="sheetClose" type="button">닫기</button>
       </div>
+    </div>
+  </section>
+
+  <div id="adminBackdrop"></div>
+  <section id="adminSheet" role="dialog" aria-modal="true" aria-label="관리자 현장 GPS 좌표 설정">
+    <div class="sheetHandle"></div>
+    <div class="adminHead">
+      <h2>⚙️ 관리자 · 현장 GPS 좌표</h2>
+      <button id="adminClose" class="adminClose" type="button" aria-label="관리자 패널 닫기">✕</button>
+    </div>
+    <div class="adminBody">
+      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르면, 실시간 GPS 좌표가 이 기기에 저장되어 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
+      <div id="adminGps" class="adminGps wait"><span class="gdot"></span><span id="adminGpsText">GPS 위치를 확인하는 중…</span></div>
+      <label class="adminLbl" for="adminTarget">좌표를 찍을 건물</label>
+      <select id="adminTarget"></select>
+      <button id="adminSave" class="adminBtn primary" type="button" disabled>📍 현재 위치(GPS)를 이 건물로 저장</button>
+      <div class="adminBtns">
+        <button id="adminCopy" class="adminBtn" type="button">📋 수정된 좌표 복사</button>
+        <button id="adminReset" class="adminBtn danger" type="button">초기화</button>
+      </div>
+      <div id="adminStatus" class="adminStatus" role="status" aria-live="polite"></div>
+      <div class="adminList" id="adminList"></div>
+      <textarea id="adminPreview" class="adminPreview" readonly aria-label="수정된 좌표 미리보기"></textarea>
     </div>
   </section>
 </main>
@@ -577,8 +709,16 @@
       lat:36.792100, lng:127.225150, src:'demo', accent:'#fb923c', w:46, h:16, style:'hall' },
     { id:'sikdang', name:'식당', tag:'570석', badge:'편의시설 · 단체 급식 570석', cat:'food',
       lat:36.791100, lng:127.224200, src:'demo', accent:'#34d399', w:42, h:11, style:'food' },
-    { id:'dorm', name:'생활관 A~E동', tag:'722명', badge:'숙박 · 722명 · A동 1F 안내데스크', cat:'dorm',
-      lat:36.791487, lng:127.224914, src:'real', accent:'#60a5fa', w:66, h:15, style:'dorm' },
+    { id:'dorm_a', name:'생활관 A동', tag:'안내데스크·보건실', badge:'숙박 · 생활관 A동 · 1F 안내데스크·보건실', cat:'dorm', group:'dorm',
+      lat:36.791590, lng:127.224680, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
+    { id:'dorm_b', name:'생활관 B동', tag:'생활관', badge:'숙박 · 생활관 B동', cat:'dorm', group:'dorm',
+      lat:36.791540, lng:127.224790, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
+    { id:'dorm_c', name:'생활관 C동', tag:'생활관', badge:'숙박 · 생활관 C동', cat:'dorm', group:'dorm',
+      lat:36.791490, lng:127.224900, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
+    { id:'dorm_d', name:'생활관 D동', tag:'생활관', badge:'숙박 · 생활관 D동', cat:'dorm', group:'dorm',
+      lat:36.791440, lng:127.225010, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
+    { id:'dorm_e', name:'생활관 E동', tag:'생활관', badge:'숙박 · 생활관 E동', cat:'dorm', group:'dorm',
+      lat:36.791390, lng:127.225120, src:'demo', accent:'#60a5fa', w:20, h:13, style:'dorm' },
     { id:'gym', name:'종합체육관', tag:'실내수영장', badge:'체육시설 · 수영장·농구장·중강당', cat:'sport',
       lat:36.791900, lng:127.228150, src:'demo', accent:'#2dd4bf', w:52, h:17, style:'gym' },
     { id:'intl', name:'국제교류관', tag:'UN회의실', badge:'연수시설 · UN회의실·강의실 4실', cat:'lecture',
@@ -594,6 +734,9 @@
     { id:'challenge', name:'챌린지코스', tag:'도전·모험', badge:'야외 · 챌린지 코스 (200명)', cat:'outdoor',
       lat:36.793300, lng:127.223600, src:'demo', accent:'#a78bfa', w:28, h:11, style:'challenge' }
   ];
+
+  // 그룹 칩(예: '생활관')은 현재 위치에서 가장 가까운 구성 동을 목적지로 잡는다.
+  const PLACE_GROUPS = { dorm: ['dorm_a', 'dorm_b', 'dorm_c', 'dorm_d', 'dorm_e'] };
 
   const DEST_CHIPS = [
     { id:'all', label:'전체 보기' },
@@ -651,6 +794,7 @@
     anim: null,
     presetId: 'plaza',
     destId: 'all',
+    destChip: 'all',
     derived: [],
     radarRange: 500,
     me: null,
@@ -664,7 +808,13 @@
     indoorSignId: null,
     scanTimer: null,
     toastTimer: null,
-    photoUrl: null
+    photoUrl: null,
+    overrides: {},          // 관리자 현장 GPS 실측 좌표 { placeId: { lat, lng } }
+    adminGps: null,
+    adminGeoWatch: null,
+    adminGeoErr: false,
+    startSeq: 0,            // 카메라 시작 시도 식별자(경쟁 방지)
+    simChosen: false        // 시작 오버레이에서 시뮬레이션을 골랐는지
   };
 
   /* =========================================================
@@ -703,6 +853,12 @@
   const infoBtn = $('#infoBtn'), sheetBackdrop = $('#sheetBackdrop'), sheetClose = $('#sheetClose');
   const fullBtn = $('#fullBtn'), fullBtn2 = $('#fullBtn2');
   const coordTableBody = $('#coordTableBody');
+  const topAdminBtn = $('#adminBtn'), startAdminBtn = $('#startAdminBtn');
+  const startBtn = $('#startBtn'), startBtnLabel = $('#startBtnLabel'), startStatus = $('#startStatus'), simLink = $('#simLink');
+  const adminBackdrop = $('#adminBackdrop'), adminClose = $('#adminClose');
+  const adminTarget = $('#adminTarget'), adminSave = $('#adminSave'), adminCopy = $('#adminCopy'), adminReset = $('#adminReset');
+  const adminGpsBox = $('#adminGps'), adminGpsText = $('#adminGpsText'), adminStatus = $('#adminStatus');
+  const adminList = $('#adminList'), adminPreview = $('#adminPreview');
 
   let VW = 390, VH = 844, bgDpr = 1, arDpr = 1, radarDpr = 1, RADAR_SIZE = 100;
 
@@ -777,7 +933,8 @@
     });
   }
 
-  function buildCoordTable(){
+  function rebuildCoordTable(){
+    coordTableBody.innerHTML = '';
     const frag = document.createDocumentFragment();
     function addRow(kind, name, lat, lng, src){
       const tr = document.createElement('tr');
@@ -787,7 +944,7 @@
       const td4 = document.createElement('td');
       const sp = document.createElement('span');
       sp.className = 'src ' + src;
-      sp.textContent = src === 'real' ? '실측' : '시연용 추정';
+      sp.textContent = src === 'real' ? '실측' : (src === 'gps' ? '현장 GPS' : '시연용 추정');
       td4.appendChild(sp);
       tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
       frag.appendChild(tr);
@@ -795,6 +952,44 @@
     PRESETS.forEach(p => addRow('위치 프리셋', p.name, p.lat, p.lng, p.src));
     PLACES.forEach(p => addRow('시설', p.name, p.lat, p.lng, p.src));
     coordTableBody.appendChild(frag);
+  }
+
+  /* =========================================================
+     관리자 현장 GPS 좌표 — localStorage 저장·적용
+     ========================================================= */
+  const COORD_STORE_KEY = 'kywa-ar-wayfinder-coords-v1';
+  const PLACE_DEFAULTS = {};
+  PLACES.forEach(p => { PLACE_DEFAULTS[p.id] = { lat: p.lat, lng: p.lng, src: p.src }; });
+
+  function loadOverrides(){
+    try {
+      const raw = localStorage.getItem(COORD_STORE_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      const out = {};
+      if (obj && typeof obj === 'object') {
+        Object.keys(obj).forEach(k => {
+          const v = obj[k];
+          if (!v || !PLACE_DEFAULTS[k]) return;
+          const la = +v.lat, ln = +v.lng;
+          if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) out[k] = { lat: la, lng: ln };
+        });
+      }
+      return out;
+    } catch (e) { return {}; }
+  }
+  function persistOverrides(){
+    try { localStorage.setItem(COORD_STORE_KEY, JSON.stringify(state.overrides)); } catch (e) { /* 저장 불가 환경은 무시 */ }
+  }
+  function applyOverrides(){
+    PLACES.forEach(p => {
+      const o = state.overrides[p.id];
+      const d = PLACE_DEFAULTS[p.id];
+      if (o) { p.lat = o.lat; p.lng = o.lng; p.src = 'gps'; }
+      else { p.lat = d.lat; p.lng = d.lng; p.src = d.src; }
+    });
+    recomputeDerived();
+    rebuildCoordTable();
   }
 
   /* =========================================================
@@ -857,8 +1052,22 @@
     state.anim = { from: from, delta: delta, t0: performance.now(), dur: dur || 520 };
   }
 
+  // 그룹 칩('생활관')은 현재 위치에서 가장 가까운 생활관 동을 목적지로 선택한다.
+  function resolveDestId(chipId){
+    const ids = PLACE_GROUPS[chipId];
+    if (!ids) return chipId;
+    let best = null;
+    ids.forEach(pid => {
+      const d = state.derived.find(x => x.p.id === pid);
+      if (d && (!best || d.d < best.d)) best = d;
+    });
+    return best ? best.p.id : ids[0];
+  }
+
   function setDest(id){
-    state.destId = id;
+    const realId = resolveDestId(id);
+    state.destChip = id;
+    state.destId = realId;
     chipEls.forEach(c => {
       const on = c.dataset.id === id;
       c.classList.toggle('on', on);
@@ -867,11 +1076,11 @@
         try { c.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) { /* noop */ }
       }
     });
-    if (id === 'all') {
+    if (realId === 'all') {
       destBanner.classList.remove('show');
       return;
     }
-    const der = state.derived.find(d => d.p.id === id);
+    const der = state.derived.find(d => d.p.id === realId);
     if (!der) return;
     updateDestStatic(der);
     destBanner.classList.add('show');
@@ -1007,8 +1216,44 @@
     }
   }
 
-  async function startCamera(){
+  /* ---------- 시작 오버레이 ---------- */
+  function setStartBusy(busy){
+    startBtn.disabled = !!busy;
+    startBtnLabel.textContent = busy ? '카메라 준비 중…' : '📷 AR 길안내 시작하기';
+  }
+  function showStartOverlay(msg, warn){
+    document.body.classList.add('overlay-on');
+    startStatus.textContent = msg || '';
+    startStatus.classList.toggle('warn', !!warn);
+    setStartBusy(false);
+  }
+  function hideStartOverlay(){ document.body.classList.remove('overlay-on'); }
+
+  let orientGestureArmed = false;
+  function armOrientationGesture(){
+    // iOS 등 제스처 없이 방위 센서 권한을 받을 수 없는 환경: 첫 탭에서 한 번 더 요청
+    if (orientGestureArmed) return;
+    if (typeof DeviceOrientationEvent === 'undefined' || typeof DeviceOrientationEvent.requestPermission !== 'function') return;
+    orientGestureArmed = true;
+    setBanner('cam', '실제 카메라 AR · 방위 센서를 쓰려면 화면을 한 번 탭하세요');
+    const h = () => {
+      document.removeEventListener('pointerdown', h, true);
+      orientGestureArmed = false;
+      requestOrientationPermission().then(ok => {
+        if (state.source !== 'camera') return;
+        if (!ok && !state.sensorLive) setBanner('cam', '실제 카메라 AR · 방위 센서 없음 · 드래그/슬라이더로 조절');
+      });
+    };
+    document.addEventListener('pointerdown', h, true);
+  }
+
+  async function startCamera(opts){
+    opts = opts || {};
+    const isAuto = !!opts.auto;
+    const seq = ++state.startSeq;
+    if (!isAuto) state.simChosen = false;
     camBtn.disabled = true;
+    if (isAuto) setStartBusy(true);
     const orientPromise = requestOrientationPermission();   // iOS: 사용자 제스처 안에서 즉시 호출
     let stream = null;
     try {
@@ -1021,10 +1266,24 @@
       });
     } catch (err) {
       camBtn.disabled = false;
+      if (seq !== state.startSeq) return;      // 그 사이 다른 시도/시뮬레이션 선택
       state.source = 'sim';
       state.sensorLive = false;
+      if (isAuto) {
+        // 자동 시작은 브라우저 정책상 대개 차단됨(제스처 필요) → 시작 오버레이의 큰 버튼으로 1탭 시작
+        showStartOverlay('버튼을 누르면 카메라 AR이 바로 시작돼요', true);
+        return;
+      }
+      hideStartOverlay();
+      setStartBusy(false);
       setBanner('warn', '카메라를 켤 수 없어 시뮬레이션 체험 모드로 전환했어요 · ' + camFailReason(err));
       showToast('시뮬레이션 체험 모드로 이어집니다', 1700);
+      return;
+    }
+    if (state.simChosen || seq !== state.startSeq) {
+      try { stream.getTracks().forEach(t => t.stop()); } catch (e) { /* noop */ }
+      camBtn.disabled = false;
+      setStartBusy(false);
       return;
     }
 
@@ -1038,6 +1297,8 @@
       camBtn.classList.add('on');
       camBtn.setAttribute('aria-pressed', 'true');
       camBtn.querySelector('.camLabel').textContent = '카메라 끄기';
+      hideStartOverlay();
+      setStartBusy(false);
       hideDragHint();
       updateCamBanner();
       startGeolocation();
@@ -1047,10 +1308,13 @@
           setBanner('cam', '실제 카메라 AR · 방위 센서 대기 중 · 드래그 가능');
         } else if (!orientOK) {
           setBanner('cam', '실제 카메라 AR · 방위 센서 없음 · 드래그/슬라이더로 조절');
+          armOrientationGesture();
         }
       }
     } catch (err) {
       stopCamera(true);
+      hideStartOverlay();
+      setStartBusy(false);
       setBanner('warn', '카메라를 켤 수 없어 시뮬레이션 체험 모드로 전환했어요 · ' + camFailReason(err));
     } finally {
       camBtn.disabled = false;
@@ -1087,6 +1351,15 @@
     if (state.camStream) stopCamera(false);
     else startCamera();
   }
+
+  startBtn.addEventListener('click', () => startCamera());
+  simLink.addEventListener('click', () => {
+    state.simChosen = true;
+    state.startSeq++;
+    hideStartOverlay();
+    setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
+    showToast('시뮬레이션 체험 모드 · 드래그로 둘러보세요', 1600);
+  });
 
   /* =========================================================
      탭 전환 · 실내 표지판 AR
@@ -2152,8 +2425,180 @@
   fullBtn.addEventListener('click', () => setFullscreen(!document.body.classList.contains('fullscreen')));
   fullBtn2.addEventListener('click', () => setFullscreen(!document.body.classList.contains('fullscreen')));
 
+  /* =========================================================
+     관리자 모드 — 현장 GPS 좌표 찍기 (연수생 화면에는 안 보이는 ⚙️ 또는 ?admin=1)
+     ========================================================= */
+  function placeName(id){
+    const p = PLACES.find(x => x.id === id);
+    if (p) return p.name;
+    const pr = PRESETS.find(x => x.id === id);
+    return pr ? pr.name : id;
+  }
+
+  function buildAdminTargets(){
+    const dormIds = PLACE_GROUPS.dorm || [];
+    const gDorm = document.createElement('optgroup'); gDorm.label = '생활관 (A~E동 개별)';
+    const gMain = document.createElement('optgroup'); gMain.label = '주요 시설';
+    PLACES.forEach(p => {
+      const o = document.createElement('option');
+      o.value = p.id; o.textContent = p.name;
+      (dormIds.indexOf(p.id) >= 0 ? gDorm : gMain).appendChild(o);
+    });
+    adminTarget.appendChild(gDorm);
+    adminTarget.appendChild(gMain);
+  }
+
+  function adminStatusMsg(text, warn){
+    adminStatus.textContent = text || '';
+    adminStatus.classList.toggle('warn', !!warn);
+  }
+
+  function updateAdminGpsUI(){
+    const fix = state.adminGps || state.gps;
+    adminGpsBox.classList.remove('wait', 'err');
+    if (fix) {
+      adminGpsText.textContent = '현재 GPS · ' + fix.lat.toFixed(6) + ', ' + fix.lng.toFixed(6) + ' · 정확도 ±' + Math.max(1, Math.round(fix.acc || 0)) + 'm';
+      adminSave.disabled = false;
+    } else if (state.adminGeoErr || !navigator.geolocation) {
+      adminGpsBox.classList.add('err');
+      adminGpsText.textContent = 'GPS를 사용할 수 없어요 · 위치 권한을 허용해 주세요';
+      adminSave.disabled = true;
+    } else {
+      adminGpsBox.classList.add('wait');
+      adminGpsText.textContent = 'GPS 위치를 확인하는 중… (실외에서 정확도가 올라가요)';
+      adminSave.disabled = true;
+    }
+  }
+
+  function startAdminGeo(){
+    state.adminGeoErr = false;
+    if (!navigator.geolocation) { state.adminGeoErr = true; updateAdminGpsUI(); return; }
+    if (state.adminGeoWatch != null) { updateAdminGpsUI(); return; }
+    try {
+      state.adminGeoWatch = navigator.geolocation.watchPosition(pos => {
+        state.adminGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 0 };
+        updateAdminGpsUI();
+      }, () => {
+        state.adminGeoErr = true; state.adminGps = null; updateAdminGpsUI();
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+    } catch (e) { state.adminGeoErr = true; }
+    updateAdminGpsUI();
+  }
+  function stopAdminGeo(){
+    if (state.adminGeoWatch != null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(state.adminGeoWatch); } catch (e) { /* noop */ }
+    }
+    state.adminGeoWatch = null;
+    state.adminGps = null;
+    state.adminGeoErr = false;
+  }
+
+  function buildCoordPreviewText(){
+    const rows = PLACES.filter(p => state.overrides[p.id]);
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    if (!rows.length) return '저장된 현장 좌표가 아직 없습니다.\n건물 앞에서 [📍 현재 위치(GPS)를 이 건물로 저장]을 눌러 주세요.';
+    const lines = ['국립중앙청소년수련원 AR 이정표 · 현장 실측 좌표 (' + stamp + ')'];
+    rows.forEach(p => {
+      const o = state.overrides[p.id];
+      lines.push(p.name + ' : ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6));
+    });
+    lines.push('');
+    lines.push('// 코드 반영용 (PLACES 좌표 교체)');
+    rows.forEach(p => {
+      const o = state.overrides[p.id];
+      lines.push("{ id:'" + p.id + "', name:'" + p.name + "', lat:" + o.lat.toFixed(6) + ", lng:" + o.lng.toFixed(6) + " },");
+    });
+    return lines.join('\n');
+  }
+
+  function renderAdminList(){
+    adminList.innerHTML = '';
+    PLACES.filter(p => state.overrides[p.id]).forEach(p => {
+      const o = state.overrides[p.id];
+      const row = document.createElement('div'); row.className = 'adminRow'; row.dataset.place = p.id;
+      const n = document.createElement('span'); n.className = 'an'; n.textContent = p.name;
+      const c = document.createElement('span'); c.className = 'ac'; c.textContent = o.lat.toFixed(6) + ', ' + o.lng.toFixed(6);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ar'; b.textContent = '되돌리기';
+      b.setAttribute('aria-label', p.name + ' 좌표 되돌리기');
+      b.addEventListener('click', () => {
+        delete state.overrides[p.id];
+        persistOverrides(); applyOverrides(); adminRefresh();
+        adminStatusMsg(p.name + ' 좌표를 초기값으로 되돌렸어요', false);
+        showToast(p.name + ' 좌표 되돌림', 1600);
+      });
+      row.appendChild(n); row.appendChild(c); row.appendChild(b);
+      adminList.appendChild(row);
+    });
+    adminPreview.value = buildCoordPreviewText();
+  }
+
+  function adminRefresh(){ updateAdminGpsUI(); renderAdminList(); }
+
+  function openAdmin(){
+    document.body.classList.add('admin-open');
+    adminStatusMsg('');
+    updateAdminGpsUI();
+    renderAdminList();
+    startAdminGeo();
+  }
+  function closeAdmin(){
+    document.body.classList.remove('admin-open');
+    stopAdminGeo();
+  }
+
+  function saveAdminCoord(){
+    const fix = state.adminGps || state.gps;
+    const id = adminTarget.value;
+    if (!PLACES.some(p => p.id === id)) return;
+    if (!fix) { adminStatusMsg('GPS 위치를 아직 잡지 못했어요. 실외에서 잠시 기다려 주세요.', true); return; }
+    const o = { lat: +fix.lat.toFixed(6), lng: +fix.lng.toFixed(6) };
+    state.overrides[id] = o;
+    persistOverrides();
+    applyOverrides();
+    adminRefresh();
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (AR에 바로 반영)', false);
+    showToast('📍 ' + placeName(id) + ' 좌표 저장 · AR 거리·방향에 반영', 1900);
+  }
+
+  function copyAdminCoords(){
+    const text = adminPreview.value;
+    const done = ok => adminStatusMsg(ok ? '클립보드에 복사했어요 · 미리보기 텍스트도 함께 확인하세요' : '복사가 막혀 있어요 · 아래 미리보기 텍스트를 길게 눌러 복사해 주세요', !ok);
+    const fallback = () => {
+      try {
+        adminPreview.focus();
+        adminPreview.select();
+        adminPreview.setSelectionRange(0, adminPreview.value.length);
+        const ok = document.execCommand && document.execCommand('copy');
+        done(!!ok);
+      } catch (e) { done(false); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(fallback);
+    } else fallback();
+  }
+
+  function resetAdminCoords(){
+    state.overrides = {};
+    persistOverrides();
+    applyOverrides();
+    adminRefresh();
+    adminStatusMsg('현장 좌표를 초기값으로 되돌렸어요', false);
+    showToast('현장 좌표를 초기화했어요', 1700);
+  }
+
+  topAdminBtn.addEventListener('click', openAdmin);
+  startAdminBtn.addEventListener('click', openAdmin);
+  adminClose.addEventListener('click', closeAdmin);
+  adminBackdrop.addEventListener('click', closeAdmin);
+  adminSave.addEventListener('click', saveAdminCoord);
+  adminCopy.addEventListener('click', copyAdminCoords);
+  adminReset.addEventListener('click', resetAdminCoords);
+  adminTarget.addEventListener('change', () => adminStatusMsg(''));
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Escape') { closeSheet(); closeAdmin(); }
     if (state.tab === 'outdoor' && !state.sensorLive && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       state.anim = null;
       state.heading = norm360(state.heading + (e.key === 'ArrowRight' ? 5 : -5));
@@ -2168,17 +2613,19 @@
     buildCards();
     buildChips();
     buildPresets();
-    buildCoordTable();
+    buildAdminTargets();
+    state.overrides = loadOverrides();
 
     state.presetId = 'plaza';
     state.heading = 310;
     state.destId = 'all';
+    state.destChip = 'all';
     state.source = 'sim';
     state.tab = 'outdoor';
     az.value = '310';
     az.disabled = false;
 
-    recomputeDerived();
+    applyOverrides();      // localStorage의 현장 GPS 좌표 반영 + 거리 계산 + 좌표표 생성
     resize();
     window.addEventListener('resize', resize);
     if (window.ResizeObserver) {
@@ -2187,7 +2634,17 @@
     setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
     setTimeout(() => { hideDragHint(); }, 9000);
 
+    // URL 파라미터 ?admin=1 → 관리자 패널 바로 열기
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('admin') === '1') openAdmin();
+    } catch (e) { /* noop */ }
+
     requestAnimationFrame(loop);
+
+    // 열자마자 바로 카메라 AR 시작 시도 (브라우저 정책상 막히면 시작 오버레이의 큰 버튼으로 1탭 시작)
+    document.body.classList.add('overlay-on');
+    startCamera({ auto: true });
   }
 
   init();
