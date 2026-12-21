@@ -341,6 +341,7 @@
   .src.real{background:rgba(52,211,153,.18);color:#8bf0c9;border:1px solid rgba(52,211,153,.45)}
   .src.demo{background:rgba(251,146,60,.16);color:#ffc48f;border:1px solid rgba(251,146,60,.4)}
   .src.gps{background:rgba(34,211,238,.18);color:#9fe9f7;border:1px solid rgba(34,211,238,.5)}
+  .src.manual{background:rgba(167,139,250,.18);color:#d6c9ff;border:1px solid rgba(167,139,250,.5)}
   .sheetBtns{display:flex;gap:8px;margin-top:4px}
   .sheetBtns button{flex:1;border-radius:12px;padding:11px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#e8f4fc}
   .sheetBtns button.primary{border-color:rgba(103,232,249,.6);background:linear-gradient(135deg, rgba(14,116,144,.7), rgba(8,145,178,.55));color:#fff}
@@ -428,6 +429,14 @@
   .adminRow .ar{border:1px solid var(--line);background:rgba(255,255,255,.06);color:#cfe2f0;font-size:9.5px;font-weight:800;padding:4px 7px;border-radius:8px;cursor:pointer;white-space:nowrap}
   .adminPreview{width:100%;min-height:96px;resize:vertical;border:1px solid rgba(103,232,249,.28);border-radius:12px;background:rgba(4,14,24,.85);
     color:#cfe4f2;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;font-size:10px;line-height:1.5;padding:9px 10px;white-space:pre}
+  .adminManual{display:flex;flex-direction:column;gap:7px;background:rgba(8,22,36,.55);border:1px solid rgba(103,232,249,.22);border-radius:14px;padding:10px}
+  .adminManual .adminLbl{margin-top:0}
+  #adminManualInput{width:100%;border:1px solid rgba(103,232,249,.4);background:rgba(8,22,36,.9);color:#eef8fe;font-size:13px;font-weight:700;
+    padding:11px 10px;border-radius:12px;font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
+  #adminManualInput::placeholder{color:#6f8aa0;font-weight:600}
+  #adminManualInput.err{border-color:rgba(251,146,60,.8);background:rgba(46,25,7,.6)}
+  .adminManualHint{margin:0;font-size:10.5px;line-height:1.5;color:#9db4c8}
+  .adminManualHint.warn{color:#ffd7b3}
 
   @media (prefers-reduced-motion:reduce){
     .scanLine,.inArrow .inner{animation:none}
@@ -631,11 +640,17 @@
       <button id="adminClose" class="adminClose" type="button" aria-label="관리자 패널 닫기">✕</button>
     </div>
     <div class="adminBody">
-      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르면, 실시간 GPS 좌표가 이 기기에 저장되어 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
+      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르거나, 구글 지도 등에서 확인한 좌표를 <b>[💾 입력한 좌표 저장]</b>으로 넣으면 이 기기에 저장되어 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
       <div id="adminGps" class="adminGps wait"><span class="gdot"></span><span id="adminGpsText">GPS 위치를 확인하는 중…</span></div>
       <label class="adminLbl" for="adminTarget">좌표를 찍을 건물</label>
       <select id="adminTarget"></select>
       <button id="adminSave" class="adminBtn primary" type="button" disabled>📍 현재 위치(GPS)를 이 건물로 저장</button>
+      <div class="adminManual">
+        <label class="adminLbl" for="adminManualInput">또는 좌표 직접 입력 (구글 지도 등)</label>
+        <input id="adminManualInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 36.791487, 127.224914" aria-label="좌표 직접 입력 (위도, 경도)">
+        <button id="adminManualSave" class="adminBtn" type="button">💾 입력한 좌표 저장</button>
+        <p class="adminManualHint" id="adminManualHint">위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)</p>
+      </div>
       <div class="adminBtns">
         <button id="adminCopy" class="adminBtn" type="button">📋 수정된 좌표 복사</button>
         <button id="adminReset" class="adminBtn danger" type="button">초기화</button>
@@ -859,6 +874,7 @@
   const adminTarget = $('#adminTarget'), adminSave = $('#adminSave'), adminCopy = $('#adminCopy'), adminReset = $('#adminReset');
   const adminGpsBox = $('#adminGps'), adminGpsText = $('#adminGpsText'), adminStatus = $('#adminStatus');
   const adminList = $('#adminList'), adminPreview = $('#adminPreview');
+  const adminManualInput = $('#adminManualInput'), adminManualSave = $('#adminManualSave'), adminManualHint = $('#adminManualHint');
 
   let VW = 390, VH = 844, bgDpr = 1, arDpr = 1, radarDpr = 1, RADAR_SIZE = 100;
 
@@ -944,7 +960,7 @@
       const td4 = document.createElement('td');
       const sp = document.createElement('span');
       sp.className = 'src ' + src;
-      sp.textContent = src === 'real' ? '실측' : (src === 'gps' ? '현장 GPS' : '시연용 추정');
+      sp.textContent = src === 'real' ? '실측' : (src === 'gps' ? '현장 GPS' : (src === 'manual' ? '직접 입력' : '시연용 추정'));
       td4.appendChild(sp);
       tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3); tr.appendChild(td4);
       frag.appendChild(tr);
@@ -972,7 +988,7 @@
           const v = obj[k];
           if (!v || !PLACE_DEFAULTS[k]) return;
           const la = +v.lat, ln = +v.lng;
-          if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) out[k] = { lat: la, lng: ln };
+          if (isFinite(la) && isFinite(ln) && Math.abs(la) <= 90 && Math.abs(ln) <= 180) out[k] = v.by === 'manual' ? { lat: la, lng: ln, by: 'manual' } : { lat: la, lng: ln };
         });
       }
       return out;
@@ -985,7 +1001,7 @@
     PLACES.forEach(p => {
       const o = state.overrides[p.id];
       const d = PLACE_DEFAULTS[p.id];
-      if (o) { p.lat = o.lat; p.lng = o.lng; p.src = 'gps'; }
+      if (o) { p.lat = o.lat; p.lng = o.lng; p.src = o.by === 'manual' ? 'manual' : 'gps'; }
       else { p.lat = d.lat; p.lng = d.lng; p.src = d.src; }
     });
     recomputeDerived();
@@ -2498,8 +2514,8 @@
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-    if (!rows.length) return '저장된 현장 좌표가 아직 없습니다.\n건물 앞에서 [📍 현재 위치(GPS)를 이 건물로 저장]을 눌러 주세요.';
-    const lines = ['국립중앙청소년수련원 AR 이정표 · 현장 실측 좌표 (' + stamp + ')'];
+    if (!rows.length) return '저장된 현장 좌표가 아직 없습니다.\n건물 앞에서 [📍 현재 위치(GPS)를 이 건물로 저장]을 누르거나, 좌표를 직접 입력해 [💾 입력한 좌표 저장]을 눌러 주세요.';
+    const lines = ['국립중앙청소년수련원 AR 이정표 · 현장 실측·입력 좌표 (' + stamp + ')'];
     rows.forEach(p => {
       const o = state.overrides[p.id];
       lines.push(p.name + ' : ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6));
@@ -2534,13 +2550,85 @@
     adminPreview.value = buildCoordPreviewText();
   }
 
-  function adminRefresh(){ updateAdminGpsUI(); renderAdminList(); }
+  function adminRefresh(){ updateAdminGpsUI(); renderAdminList(); syncAdminManualInput(); }
+
+  // ── 좌표 직접 입력(붙여넣기) ──
+  const CAMPUS_CENTER = { lat: 36.791200, lng: 127.226400 };
+  const CAMPUS_RADIUS_M = 1500;   // 수련원 캠퍼스에서 이보다 멀면 다른 곳 좌표로 판단
+  const KOREA_BOUNDS = { latMin: 33, latMax: 39, lngMin: 124, lngMax: 132 };
+
+  function parseCoordText(text){
+    const raw = String(text == null ? '' : text).trim();
+    if (!raw) return { ok: false, msg: '좌표를 입력해 주세요. 예: 36.791487, 127.224914' };
+    const cleaned = raw.replace(/[，、]/g, ',').replace(/[()\[\]]/g, ' ').trim();
+    const parts = cleaned.split(/[\s,]+/).filter(Boolean);
+    if (parts.length !== 2) return { ok: false, msg: '위도와 경도 두 개의 숫자만 입력해 주세요. 예: 36.791487, 127.224914' };
+    const numRe = /^[-+]?(\d+(\.\d+)?|\.\d+)$/;
+    if (!numRe.test(parts[0]) || !numRe.test(parts[1])) return { ok: false, msg: '숫자 형식이 아니에요. 예: 36.791487, 127.224914' };
+    const lat = parseFloat(parts[0]), lng = parseFloat(parts[1]);
+    if (!isFinite(lat) || !isFinite(lng)) return { ok: false, msg: '숫자를 읽을 수 없어요. 다시 확인해 주세요.' };
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return { ok: false, msg: '위도는 -90~90, 경도는 -180~180 범위여야 해요.' };
+    if (lat < KOREA_BOUNDS.latMin || lat > KOREA_BOUNDS.latMax || lng < KOREA_BOUNDS.lngMin || lng > KOREA_BOUNDS.lngMax) {
+      return { ok: false, msg: '한국 영역 밖 좌표예요. 위도·경도를 바꿔 넣지 않았는지 확인해 주세요.' };
+    }
+    const away = haversine(lat, lng, CAMPUS_CENTER.lat, CAMPUS_CENTER.lng);
+    if (away > CAMPUS_RADIUS_M) {
+      const awayTxt = away >= 1000 ? (away / 1000).toFixed(1) + 'km' : Math.round(away) + 'm';
+      return { ok: false, msg: '국립중앙청소년수련원(천안 목천) 캠퍼스에서 ' + awayTxt + ' 떨어진 좌표예요. 건물 좌표를 다시 확인해 주세요.' };
+    }
+    return { ok: true, lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6 };
+  }
+
+  function adminCurrentCoord(id){
+    const o = state.overrides[id];
+    if (o) return { lat: o.lat, lng: o.lng, src: o.by === 'manual' ? 'manual' : 'gps' };
+    const d = PLACE_DEFAULTS[id];
+    return d ? { lat: d.lat, lng: d.lng, src: d.src } : null;
+  }
+
+  function setAdminManualHint(cur, warn){
+    adminManualHint.classList.toggle('warn', !!warn);
+    if (warn) return;
+    if (!cur) { adminManualHint.textContent = '위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)'; return; }
+    const srcTxt = cur.src === 'manual' ? '직접 입력한 좌표' : (cur.src === 'gps' ? '현장 GPS로 저장한 좌표' : (cur.src === 'real' ? '기본 좌표 · 실측' : '기본 좌표 · 시연용 추정'));
+    adminManualHint.textContent = '현재 값: ' + srcTxt + ' · 바꿔서 [💾 입력한 좌표 저장]을 누르면 바로 반영됩니다.';
+  }
+
+  function syncAdminManualInput(){
+    const cur = adminCurrentCoord(adminTarget.value);
+    if (!cur) return;
+    adminManualInput.value = cur.lat.toFixed(6) + ', ' + cur.lng.toFixed(6);
+    adminManualInput.classList.remove('err');
+    setAdminManualHint(cur, false);
+  }
+
+  function saveAdminManualCoord(){
+    const id = adminTarget.value;
+    if (!PLACES.some(p => p.id === id)) return;
+    const res = parseCoordText(adminManualInput.value);
+    if (!res.ok) {
+      adminManualInput.classList.add('err');
+      adminManualHint.textContent = '⚠️ ' + res.msg;
+      adminManualHint.classList.add('warn');
+      adminStatusMsg(res.msg, true);
+      showToast('⚠️ 좌표를 저장하지 않았어요 · 입력값을 확인해 주세요', 1900);
+      return;
+    }
+    const o = { lat: res.lat, lng: res.lng, by: 'manual' };
+    state.overrides[id] = o;
+    persistOverrides();
+    applyOverrides();
+    adminRefresh();
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (직접 입력 · AR에 바로 반영)', false);
+    showToast('💾 ' + placeName(id) + ' 좌표 저장 · AR 거리·방향에 반영', 1900);
+  }
 
   function openAdmin(){
     document.body.classList.add('admin-open');
     adminStatusMsg('');
     updateAdminGpsUI();
     renderAdminList();
+    syncAdminManualInput();
     startAdminGeo();
   }
   function closeAdmin(){
@@ -2595,7 +2683,10 @@
   adminSave.addEventListener('click', saveAdminCoord);
   adminCopy.addEventListener('click', copyAdminCoords);
   adminReset.addEventListener('click', resetAdminCoords);
-  adminTarget.addEventListener('change', () => adminStatusMsg(''));
+  adminTarget.addEventListener('change', () => { adminStatusMsg(''); syncAdminManualInput(); });
+  adminManualSave.addEventListener('click', saveAdminManualCoord);
+  adminManualInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveAdminManualCoord(); } });
+  adminManualInput.addEventListener('input', () => { adminManualInput.classList.remove('err'); });
 
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeSheet(); closeAdmin(); }
