@@ -460,9 +460,19 @@
   #mapCtrls button:active{transform:scale(.95)}
   #mapResetBtn{width:auto!important;height:32px!important;padding:0 11px!important;border-radius:999px!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:-.01em}
   #mapSide{position:absolute;left:12px;top:198px;z-index:7;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
-  #mapCompass{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative}
-  #mapCompass::before{content:'';position:absolute;top:3px;left:50%;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid #fb923c}
-  #mapCompass b{font-size:10.5px;font-weight:800;color:#ffd7b3;margin-top:6px}
+  #mapCompass{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.35);position:relative;padding:0;cursor:pointer;pointer-events:auto;font-family:inherit;transition:border-color .2s, transform .12s}
+  #mapCompass:active{transform:scale(.94)}
+  #mapCompass .needle{position:absolute;inset:0;transform-origin:50% 50%;pointer-events:none;will-change:transform}
+  #mapCompass .needle::before{content:'';position:absolute;top:4px;left:50%;width:0;height:0;margin-left:-4.5px;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:8px solid #fb923c}
+  #mapCompass .needle::after{content:'';position:absolute;bottom:4px;left:50%;width:0;height:0;margin-left:-3.5px;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:6px solid rgba(190,215,235,.45)}
+  #mapCompass b{font-size:10.5px;font-weight:800;color:#ffd7b3;line-height:1;pointer-events:none}
+  #mapCompass.north{border-color:rgba(103,232,249,.5);box-shadow:0 6px 16px rgba(0,0,0,.35), 0 0 10px rgba(34,211,238,.18)}
+  #mapHeadingBtn{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px 0 8px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:#dbe9f4;font-size:10.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;pointer-events:auto;white-space:nowrap;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.35);font-family:inherit;transition:all .15s}
+  #mapHeadingBtn .hbi{font-size:12.5px;line-height:1}
+  #mapHeadingBtn:active{transform:scale(.96)}
+  #mapHeadingBtn.on{background:linear-gradient(135deg, rgba(34,211,238,.34), rgba(34,211,238,.10));border-color:rgba(103,232,249,.9);color:#f0fbff;box-shadow:0 4px 16px rgba(34,211,238,.28)}
+  #mapHeadingBtn.wait{opacity:.72}
+  @keyframes compassPulse{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}100%{box-shadow:0 0 0 12px rgba(34,211,238,0)}}
   #mapScale{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;color:#cfe2f0;text-shadow:0 1px 3px rgba(0,0,0,.8);background:rgba(6,20,32,.55);padding:2px 6px;border-radius:7px}
   #mapScaleBar{display:block;height:6px;border:1.5px solid #cfe2f0;border-top:0;box-sizing:border-box;min-width:8px}
   .mapPin{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;z-index:2;
@@ -495,6 +505,9 @@
   #mapMe .meDot{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:#3b82f6;border:2.5px solid #fff;box-sizing:border-box;
     box-shadow:0 0 0 3px rgba(59,130,246,.3), 0 0 16px rgba(59,130,246,.9)}
   #mapMe .mePulse{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:rgba(59,130,246,.5);animation:mePulse 2.2s ease-out infinite}
+  #mapMe .meCone{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border-radius:50%;transform-origin:50% 50%;pointer-events:none;will-change:transform;
+    background:conic-gradient(from -30deg at 50% 50%, rgba(59,130,246,.68) 0deg 60deg, rgba(59,130,246,0) 60deg 360deg);
+    -webkit-mask-image:radial-gradient(circle, rgba(0,0,0,.18) 6%, #000 68%);mask-image:radial-gradient(circle, rgba(0,0,0,.18) 6%, #000 68%)}
   @keyframes mePulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(3.6);opacity:0}}
   .mapSpot{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
   .mapSpot span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font-size:9px;font-weight:800;letter-spacing:.01em;color:#8fb2c8;text-shadow:0 1px 4px rgba(0,0,0,.9)}
@@ -548,7 +561,7 @@
   <h1>국립중앙청소년수련원<br><span>AR 이정표</span> 시제품</h1>
   <p>충남 천안 목천읍 수련원 캠퍼스에서 연수생이 대강당·식당·생활관·강의실을 찾아가는 실외·실내 WebAR 길안내 시제품입니다.</p>
   <ul>
-    <li><b>전체 지도(첫 화면)</b> — 캠퍼스 전체 지도를 한눈에. 건물 핀·빠른 목적지 칩을 누르면 거리·도보 시간과 <b>[📷 AR로 길 찾기]</b> 카드가 올라옵니다.</li>
+    <li><b>전체 지도(첫 화면)</b> — 캠퍼스 전체 지도를 한눈에. 건물 핀·빠른 목적지 칩을 누르면 거리·도보 시간과 <b>[📷 AR로 길 찾기]</b> 카드가 올라옵니다. 안드로이드 등에서는 나침반 값이 잡히면 <b>내 방향 기준(헤딩업)</b>으로 자동 회전하고, 두 손가락으로 직접 돌리거나 <b>[N]</b>으로 정북 복귀할 수 있습니다.</li>
     <li><b>실외 AR</b> — 실제 카메라·GPS·방위 센서 또는 시뮬레이션 파노라마로 AR 이정표 카드, 레이더 미니맵, 바닥 3D 유도 화살표를 표시합니다.</li>
     <li><b>실내 표지판 AR</b> — 3종 가상 표지판(층별 안내판·복도 갈림길·호실)을 인식하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
     <li><b>위치 프리셋</b> — 시뮬레이션 전용. 정문 주차장 / 본관 앞 광장 / 생활관 갈림길을 오가며 거리·방향이 실시간으로 다시 계산됩니다.</li>
@@ -607,7 +620,7 @@
     <div id="mapViewport">
       <div id="mapPlane"><svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g id="mapTerrain"></g><g id="mapBuildings"></g></svg></div>
       <div id="mapOverlay">
-        <div id="mapMe" aria-hidden="true"><span class="mePulse"></span><span class="meDot"></span></div>
+        <div id="mapMe" aria-hidden="true"><span class="meCone"></span><span class="mePulse"></span><span class="meDot"></span></div>
         <div id="mapSpots" aria-hidden="true"></div>
         <div id="mapPins"></div>
       </div>
@@ -621,8 +634,9 @@
     </div>
     <div id="quickRow" role="group" aria-label="빠른 목적지"></div>
     <div id="zoneRow" role="group" aria-label="구역 보기"></div>
-    <div id="mapSide" aria-hidden="true">
-      <div id="mapCompass"><b>N</b></div>
+    <div id="mapSide">
+      <button id="mapCompass" type="button" aria-label="정북 보기 — 지도를 북쪽 위(0°)로 되돌리기" title="정북 보기 (북쪽 위로 되돌리기)"><span class="needle" aria-hidden="true"></span><b>N</b></button>
+      <button id="mapHeadingBtn" type="button" aria-pressed="false" aria-label="내 방향 기준으로 지도 보기" title="내 방향(헤딩업) 기준으로 지도 회전"><span class="hbi" aria-hidden="true">🧭</span><span>내 방향</span></button>
       <div id="mapScale"><span id="mapScaleBar"></span><span id="mapScaleTxt">100m</span></div>
     </div>
     <div id="mapCtrls">
@@ -647,7 +661,7 @@
       <button id="dcArBtn" class="dcArBtn" type="button"><span class="ic" aria-hidden="true">📷</span>AR로 길 찾기</button>
       <button id="dcSimBtn" class="dcSimBtn" type="button">시뮬레이션으로 먼저 보기</button>
     </section>
-    <div id="mapHint" aria-hidden="true">💡 핀·칩으로 목적지를 고르고, 구역 버튼·＋/−로 확대하세요</div>
+    <div id="mapHint" aria-hidden="true">💡 핀·칩으로 목적지 선택 · 두 손가락으로 지도 회전</div>
   </section>
 
   <div id="banner" class="sim" role="status" aria-live="polite"><span class="dot"></span><span id="bannerText">시뮬레이션 체험 모드 · 드래그로 둘러보세요</span></div>
@@ -747,7 +761,7 @@
       <p class="fine">실측 좌표는 네이버 지도 장소 좌표(2026-12-21 조회)를 기준으로 하고, 네이버 지도 위성뷰 사진 2장(① 본관·생활관·식당 중심 구역 ② 야영장·천문대·주차장·챌린지 외곽 구역)의 건물 픽셀 위치를 위경도 비례 변환(중심 구역 0.239 m/px, 외곽 구역 0.54 m/px)으로 대조해 보정했습니다. 지도의 도로·숲·주차장 윤곽은 OpenStreetMap 데이터를 단순화해 넣었습니다. (© OpenStreetMap contributors, ODbL) 본관 주차장 좌표는 본관동 북쪽에 그려진 주차장 윤곽(OpenStreetMap 제1주차장)의 도형 중심점을 위경도로 환산했습니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
       <h3>사용 방법</h3>
       <ul>
-        <li><b>전체 지도(첫 화면)</b> — 페이지를 열면 카메라 권한 팝업 없이 수련원 캠퍼스 전체 지도가 먼저 뜹니다. 파란 점은 현재 위치(GPS를 허용하지 않으면 시뮬레이션 기준 위치 · 본관 앞 광장)입니다. 상단 <b>구역 버튼</b>(전체 보기 / 본관·생활관 구역 / 야영장·천문대 구역)으로 구역을 오가거나, 지도를 드래그하면 이동하고 <b>+ / −</b> 버튼·휠·핀치로 확대·축소합니다. 확대하면 생활관 A~E동·식당·매점·주차장 등 세부 핀이 나뉘어 보입니다.</li>
+        <li><b>전체 지도(첫 화면)</b> — 페이지를 열면 카메라 권한 팝업 없이 수련원 캠퍼스 전체 지도가 먼저 뜹니다. 파란 점은 현재 위치(GPS를 허용하지 않으면 시뮬레이션 기준 위치 · 본관 앞 광장)입니다. 상단 <b>구역 버튼</b>(전체 보기 / 본관·생활관 구역 / 야영장·천문대 구역)으로 구역을 오가거나, 지도를 드래그하면 이동하고 <b>+ / −</b> 버튼·휠·핀치로 확대·축소합니다. <b>두 손가락으로 지도를 돌리면</b>(핀치+회전) 원하는 방향이 위로 오게 볼 수 있고, 왼쪽 <b>[🧭 내 방향]</b>을 누르면 휴대폰이 향한 방향이 위로 오도록 지도가 자동 회전합니다(지도를 직접 돌리면 자동 회전은 멈춥니다). <b>[N]</b>을 누르면 정북(0°)으로 돌아갑니다. 지도가 회전해도 시설 핀·이름표는 항상 똑바로 표시됩니다. 확대하면 생활관 A~E동·식당·매점·주차장 등 세부 핀이 나뉘어 보입니다.</li>
         <li><b>목적지 고르기</b> — 건물 핀 또는 상단의 빠른 목적지 칩(본관동·대강당·식당·생활관·종합체육관 등)을 누르면 하단 카드에 한 줄 설명·현재 위치에서의 거리(m)·도보 예상 시간이 표시됩니다.</li>
         <li><b>AR로 길 찾기</b> — 카드의 <b>[📷 AR로 길 찾기]</b>를 누르면 실제 카메라·GPS·방위 센서로 AR 길안내가 바로 시작됩니다. <b>시뮬레이션으로 먼저 보기</b>를 누르면 그림 시뮬레이션으로 먼저 둘러봅니다.</li>
         <li><b>AR 화면</b> — 상단 <b>[🗺️ 지도]</b> 버튼으로 언제든 전체 지도로 돌아가 다른 건물을 고를 수 있습니다. 화면 좌우 드래그 또는 하단 방위각 슬라이더(0°~360°)로 주변을 둘러보고, 시야 ±40° 안의 건물이 AR 카드로 뜹니다.</li>
@@ -1001,6 +1015,11 @@
     mapGps: null,            // 지도 현재 위치(GPS)
     mapGeoWatch: null,
     mapGeoState: 'off',      // off | pending | ok | denied | offcampus
+    mapCompassHeading: null, // 지도 나침반 스무딩 방위각(도) — 0°/360° 경계 고려
+    mapCompassLive: false,
+    mapCompassAcc: null,
+    mapHeadingAuto: true,    // 안드로이드 등: 첫 유효 나침판 값이 오면 헤딩업 자동 켜기
+    mapHeadingPending: false,// [내 방향] 권한 허용 후 첫 나침판 값 대기
     derived: [],
     radarRange: 500,
     me: null,
@@ -1074,6 +1093,7 @@
   const mapZoomIn = $('#mapZoomIn'), mapZoomOut = $('#mapZoomOut'), mapResetBtn = $('#mapResetBtn');
   const mapScaleBar = $('#mapScaleBar'), mapScaleTxt = $('#mapScaleTxt');
   const mapBackBtn = $('#mapBackBtn');
+  const mapCompassBtn = $('#mapCompass'), mapCompassNeedle = $('#mapCompass .needle'), mapHeadingBtn = $('#mapHeadingBtn'), mapMeCone = $('#mapMe .meCone');
   const destCard = $('#destCard'), dcIcon = $('#dcIcon'), dcName = $('#dcName'), dcDesc = $('#dcDesc'), dcClose = $('#dcClose');
   const dcDistNum = $('#dcDistNum'), dcDistUnit = $('#dcDistUnit'), dcWalk = $('#dcWalk'), dcFrom = $('#dcFrom');
   const dcArBtn = $('#dcArBtn'), dcSimBtn = $('#dcSimBtn');
@@ -1300,7 +1320,7 @@
     PRESETS.forEach(p => add(p.lat, p.lng));
     minX -= MAP_PAD_M; maxX += MAP_PAD_M; minY -= MAP_PAD_M; maxY += MAP_PAD_M;
     const W = Math.round((maxX - minX) * 10) / 10, H = Math.round((maxY - minY) * 10) / 10;
-    state.map = { minX: minX, minY: minY, W: W, H: H, s: 1, baseS: 1, minS: 1, maxS: 1, tx: 0, ty: 0, vw: 390, vh: 844, anim: null, split: false, fitted: false, zone: 'all' };
+    state.map = { minX: minX, minY: minY, W: W, H: H, s: 1, baseS: 1, minS: 1, maxS: 1, tx: 0, ty: 0, vw: 390, vh: 844, anim: null, split: false, fitted: false, zone: 'all', bearing: 0, bearingAnim: null, headingUp: false };
 
     mapSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
     mapSvg.setAttribute('width', W); mapSvg.setAttribute('height', H);
@@ -1403,18 +1423,98 @@
     });
   }
 
-  /* ---------- 지도 변환 (확대·이동·한눈에 보기·구역 보기) ---------- */
+  /* ---------- 지도 변환 (확대·이동·회전·한눈에 보기·구역 보기) ---------- */
+  // 화면 좌표 = T + s·R(bearing)·p  (R: 화면 좌표계에서 시계방향 회전, bearing = -heading 이면 헤딩업)
+  function mapRotPt(px, py, bearing){
+    const b = bearing == null ? ((state.map && state.map.bearing) || 0) : bearing;
+    const r = rad(b), cs = Math.cos(r), sn = Math.sin(r);
+    return { x: px * cs - py * sn, y: px * sn + py * cs };
+  }
+  function mapPlaneToScreen(px, py){
+    const m = state.map; if (!m) return { x: 0, y: 0 };
+    const q = mapRotPt(px, py, m.bearing || 0);
+    return { x: m.tx + m.s * q.x, y: m.ty + m.s * q.y };
+  }
+  function mapScreenToPlane(sx, sy){
+    const m = state.map; if (!m) return { x: 0, y: 0 };
+    const r = rad(m.bearing || 0), cs = Math.cos(r), sn = Math.sin(r);
+    const ux = (sx - m.tx) / m.s, uy = (sy - m.ty) / m.s;
+    return { x: ux * cs + uy * sn, y: -ux * sn + uy * cs };
+  }
+  function mapPivot(){
+    const m = state.map;
+    const availH = Math.max(200, m.vh - MAP_TOP_UI - 16);
+    return { x: m.vw / 2, y: MAP_TOP_UI + availH / 2 };
+  }
+  function mapRotatedSize(bearing){
+    const m = state.map, r = rad(norm360(bearing == null ? ((m && m.bearing) || 0) : bearing));
+    const cs = Math.abs(Math.cos(r)), sn = Math.abs(Math.sin(r));
+    return { w: m.W * cs + m.H * sn, h: m.W * sn + m.H * cs };
+  }
+  function clampMapTxTy(tx, ty, s, bearing){
+    const m = state.map, b = bearing == null ? (m.bearing || 0) : bearing;
+    const rs = mapRotatedSize(b);
+    const hw = s * rs.w / 2, hh = s * rs.h / 2;
+    const rc = mapRotPt(m.W / 2, m.H / 2, b);
+    const cx = tx + s * rc.x, cy = ty + s * rc.y;
+    const nx = clamp(cx, m.vw * 0.25 - hw, m.vw * 0.75 + hw);
+    const ny = clamp(cy, m.vh * 0.25 - hh, m.vh * 0.75 + hh);
+    return { tx: tx + (nx - cx), ty: ty + (ny - cy) };
+  }
+  function rotateMapBy(delta, pivot){
+    const m = state.map; if (!m || !isFinite(delta) || Math.abs(delta) < 1e-6) return;
+    const p = pivot || mapPivot();
+    const r = rad(delta), cs = Math.cos(r), sn = Math.sin(r);
+    const vx = m.tx - p.x, vy = m.ty - p.y;
+    m.tx = p.x + vx * cs - vy * sn;
+    m.ty = p.y + vx * sn + vy * cs;
+    m.bearing = norm360((m.bearing || 0) + delta);
+    clampMapView();
+    applyMapTransform();
+  }
+  function applyMapBearing(next, pivot){
+    const m = state.map; if (!m) return;
+    const nb = norm360(next);
+    const d = angDiff(nb, m.bearing || 0);
+    if (Math.abs(d) < 1e-4) { m.bearing = nb; applyMapTransform(); return; }
+    rotateMapBy(d, pivot);
+  }
+  function animateMapBearingTo(target, dur){
+    const m = state.map; if (!m) return;
+    const delta = angDiff(target, m.bearing || 0);
+    if (Math.abs(delta) < 0.05) { m.bearing = norm360(target); m.bearingAnim = null; applyMapTransform(); return; }
+    m.bearingAnim = { t0: performance.now(), from: norm360(m.bearing || 0), delta: delta, dur: dur || 420 };
+  }
+  function stepMapBearing(){
+    const m = state.map; if (!m) return;
+    if (m.bearingAnim) {
+      const a = m.bearingAnim;
+      const t = clamp((performance.now() - a.t0) / a.dur, 0, 1);
+      const e = 1 - Math.pow(1 - t, 3);
+      applyMapBearing(a.from + a.delta * e);
+      if (t >= 1) { m.bearing = norm360(a.from + a.delta); m.bearingAnim = null; applyMapTransform(); }
+      return;
+    }
+    if (m.headingUp && state.mapCompassHeading != null) {
+      const target = norm360(-state.mapCompassHeading);
+      const d = angDiff(target, m.bearing || 0);
+      if (Math.abs(d) > 0.25) rotateMapBy(d * 0.16);
+      else if (Math.abs(d) > 0.04) applyMapBearing(target);
+    }
+  }
   function fitMap(){
     const m = state.map; if (!m) return;
     const vw = mapViewport.clientWidth || 390, vh = mapViewport.clientHeight || 844;
     m.vw = vw; m.vh = vh;
     const top = MAP_TOP_UI, bottom = 16;
     const availH = Math.max(200, vh - top - bottom);
-    const s = Math.min(vw / m.W, availH / m.H);
+    const rs = mapRotatedSize(m.bearing || 0);
+    const s = Math.min(vw / rs.w, availH / rs.h);
     m.baseS = s; m.minS = s * 0.9; m.maxS = s * MAP_ZOOM_MAX;
     m.s = s;
-    m.tx = (vw - m.W * s) / 2;
-    m.ty = top + (availH - m.H * s) / 2;
+    const rc = mapRotPt(m.W / 2, m.H / 2, m.bearing || 0);
+    m.tx = vw / 2 - s * rc.x;
+    m.ty = top + availH / 2 - s * rc.y;
     m.anim = null; m.fitted = true;
     applyMapTransform();
   }
@@ -1427,14 +1527,14 @@
     clampMapView(); applyMapTransform();
   }
   function clampMapView(){
-    const m = state.map, vw = m.vw, vh = m.vh;
-    const W = m.W * m.s, H = m.H * m.s;
-    m.tx = clamp(m.tx, vw * 0.25 - W, vw * 0.75);
-    m.ty = clamp(m.ty, vh * 0.25 - H, vh * 0.75);
+    const m = state.map;
+    const cl = clampMapTxTy(m.tx, m.ty, m.s, m.bearing || 0);
+    m.tx = cl.tx; m.ty = cl.ty;
   }
   function applyMapTransform(){
     const m = state.map; if (!m) return;
-    mapPlane.style.transform = 'translate(' + m.tx.toFixed(1) + 'px,' + m.ty.toFixed(1) + 'px) scale(' + m.s.toFixed(4) + ')';
+    mapPlane.style.transform = 'translate(' + m.tx.toFixed(1) + 'px,' + m.ty.toFixed(1) + 'px) scale(' + m.s.toFixed(4) + ') rotate(' + (m.bearing || 0).toFixed(2) + 'deg)';
+    syncMapRotUI();
     updateOverlay();
   }
   function zoomMapAt(factor, cx, cy){
@@ -1472,11 +1572,9 @@
       const pt = toPlane(ZONE_CORE.lat, ZONE_CORE.lng);
       const ns = clamp(m.baseS * ZONE_CORE.zr, m.minS, m.maxS);
       const targetY = MAP_TOP_UI + availH * 0.48;
-      const W = m.W * ns, H = m.H * ns;
-      let tx = m.vw / 2 - ns * pt.x, ty = targetY - ns * pt.y;
-      tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
-      ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
-      animateMapTo(tx, ty, ns, 380);
+      const rc = mapRotPt(pt.x, pt.y, m.bearing || 0);
+      const cl = clampMapTxTy(m.vw / 2 - ns * rc.x, targetY - ns * rc.y, ns, m.bearing || 0);
+      animateMapTo(cl.tx, cl.ty, ns, 380);
       showToast('본관·생활관·식당 중심 구역을 확대했어요', 1500);
       return;
     }
@@ -1484,10 +1582,13 @@
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     ZONE_OUTER_IDS.forEach(id => { const p = PLACES.find(x => x.id === id); if (!p) return; const q = toPlane(p.lat, p.lng); minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); });
     const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
-    const ns = clamp(Math.min((m.vw - 46) / bw, (availH - 54) / bh), m.minS, m.maxS);
-    const tx = (m.vw - bw * ns) / 2 - minX * ns;
-    const ty = MAP_TOP_UI + 16 + (availH - 32 - bh * ns) / 2 - minY * ns;
-    animateMapTo(tx, ty, ns, 380);
+    const r0 = rad(m.bearing || 0), cs0 = Math.abs(Math.cos(r0)), sn0 = Math.abs(Math.sin(r0));
+    const rw = bw * cs0 + bh * sn0, rh = bw * sn0 + bh * cs0;
+    const ns = clamp(Math.min((m.vw - 46) / rw, (availH - 54) / rh), m.minS, m.maxS);
+    const rc = mapRotPt(minX + bw / 2, minY + bh / 2, m.bearing || 0);
+    const targetY = MAP_TOP_UI + availH / 2;
+    const cl = clampMapTxTy(m.vw / 2 - ns * rc.x, targetY - ns * rc.y, ns, m.bearing || 0);
+    animateMapTo(cl.tx, cl.ty, ns, 380);
     showToast('야영장·천문대·주차장·챌린지 외곽 구역을 한눈에 봅니다', 1600);
   }
 
@@ -1556,8 +1657,8 @@
     PLACES.forEach(p => {
       const el = pinEls[p.id]; if (!el) return;
       const pt = toPlane(p.lat, p.lng);
-      const sx = m.tx + s * pt.x, sy = m.ty + s * pt.y;
-      el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+      const sc = mapPlaneToScreen(pt.x, pt.y);
+      el.style.transform = 'translate(' + sc.x.toFixed(1) + 'px,' + sc.y.toFixed(1) + 'px)';
       let vis = true;
       if (p.minZR) vis = (zr >= p.minZR) || (zone !== 'all' && p.zone === zone && !p.mini) || (p.id === sel);
       if (p.mini && !split) vis = false;
@@ -1574,14 +1675,18 @@
       let cx = 0, cy = 0;
       ids.forEach(id => { const q = PLACES.find(x => x.id === id); const pt = toPlane(q.lat, q.lng); cx += pt.x; cy += pt.y; });
       cx /= ids.length; cy /= ids.length;
-      dormClusterEl.style.transform = 'translate(' + (m.tx + s * cx).toFixed(1) + 'px,' + (m.ty + s * cy).toFixed(1) + 'px)';
+      const cc = mapPlaneToScreen(cx, cy);
+      dormClusterEl.style.transform = 'translate(' + cc.x.toFixed(1) + 'px,' + cc.y.toFixed(1) + 'px)';
       dormClusterEl.style.display = split ? 'none' : '';
       dormClusterEl.classList.toggle('sel', selIsDorm);
       dormClusterEl.querySelector('.lbl').textContent = selIsDorm ? selP.name : '생활관 A~E동';
     }
     const mp = mapProjectPos(getMapPos());
-    mapMe.style.transform = 'translate(' + (m.tx + s * mp.x).toFixed(1) + 'px,' + (m.ty + s * mp.y).toFixed(1) + 'px)';
-    mapSpotEls.forEach(sp => { sp.el.style.transform = 'translate(' + (m.tx + s * sp.x).toFixed(1) + 'px,' + (m.ty + s * sp.y).toFixed(1) + 'px)'; });
+    const meSc = mapPlaneToScreen(mp.x, mp.y);
+    mapMe.style.transform = 'translate(' + meSc.x.toFixed(1) + 'px,' + meSc.y.toFixed(1) + 'px)';
+    // 내 위치 방향 콘(부채꼴) — 현재 방위 + 지도 회전각(헤딩업이면 항상 위를 향함)
+    if (mapMeCone) mapMeCone.style.transform = 'rotate(' + norm360(mapHeadingValue() + (m.bearing || 0)).toFixed(1) + 'deg)';
+    mapSpotEls.forEach(sp => { const q = mapPlaneToScreen(sp.x, sp.y); sp.el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; });
     // 축척 막대
     const meters = 72 / s;
     const nice = [10, 20, 25, 50, 100, 200, 250, 500, 1000].find(v => v >= meters) || 1000;
@@ -1683,26 +1788,23 @@
     const safeTop = MAP_TOP_UI + 14;
     const bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
     const cx = m.vw / 2, cy = (safeTop + bottomSafe) / 2;
-    const W = m.W * ns, H = m.H * ns;
-    let tx = cx - ns * pt.x, ty = cy - ns * pt.y;
-    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
-    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
-    animateMapTo(tx, ty, ns, 340);
+    const rc = mapRotPt(pt.x, pt.y, m.bearing || 0);
+    const cl = clampMapTxTy(cx - ns * rc.x, cy - ns * rc.y, ns, m.bearing || 0);
+    animateMapTo(cl.tx, cl.ty, ns, 340);
   }
   function ensureMapPinVisible(id){
     const m = state.map; if (!m) return;
     const p = PLACES.find(x => x.id === id); if (!p) return;
     const pt = toPlane(p.lat, p.lng);
-    const sx = m.tx + m.s * pt.x, sy = m.ty + m.s * pt.y;
+    const sc = mapPlaneToScreen(pt.x, pt.y);
+    const sx = sc.x, sy = sc.y;
     const topSafe = MAP_TOP_UI + 12, bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
     const leftSafe = 48, rightSafe = m.vw - 48;
     if (sx >= leftSafe && sx <= rightSafe && sy >= topSafe && sy <= bottomSafe) return;
     const targetX = m.vw / 2, targetY = (topSafe + bottomSafe) / 2;
-    let tx = m.tx + (targetX - sx), ty = m.ty + (targetY - sy);
-    const W = m.W * m.s, H = m.H * m.s;
-    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
-    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
-    animateMapTo(tx, ty, m.s, 320);
+    // 회전된 화면에서도 화면 기준 이동량 그대로 더한다
+    const cl = clampMapTxTy(m.tx + (targetX - sx), m.ty + (targetY - sy), m.s, m.bearing || 0);
+    animateMapTo(cl.tx, cl.ty, m.s, 320);
   }
   function onQuickChip(id){
     if (id === 'dorm') selectPlace(nearestDormId(getMapPos()), { pan: true });
@@ -1717,22 +1819,35 @@
     const ns = clamp(Math.max(m.s, m.baseS * (DORM_SPLIT_ZR + 0.4)), m.minS, m.maxS);
     const safeTop = MAP_TOP_UI + 14, bottomSafe = m.vh - (destCard.offsetHeight || 210) - 22;
     const targetY = (safeTop + bottomSafe) / 2;
-    const W = m.W * ns, H = m.H * ns;
-    let tx = m.vw / 2 - ns * cx, ty = targetY - ns * cy;
-    tx = clamp(tx, m.vw * 0.25 - W, m.vw * 0.75);
-    ty = clamp(ty, m.vh * 0.25 - H, m.vh * 0.75);
-    animateMapTo(tx, ty, ns, 380);
+    const rc = mapRotPt(cx, cy, m.bearing || 0);
+    const cl = clampMapTxTy(m.vw / 2 - ns * rc.x, targetY - ns * rc.y, ns, m.bearing || 0);
+    animateMapTo(cl.tx, cl.ty, ns, 380);
     selectPlace(nearestDormId(getMapPos()), { pan: false });
     showToast('생활관 A~E동을 확대했어요 · 원하는 동을 탭하세요', 1700);
   }
 
-  /* ---------- 지도 입력 (드래그·핀치·휠·버튼) ---------- */
+  /* ---------- 지도 입력 (드래그·핀치·두 손가락 회전·휠·버튼) ---------- */
   const mapPtrs = new Map();
   let mapDrag = null, suppressPinClick = false;
 
   function mapLocal(e){
     const r = mapViewport.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+  function mapPtsLocal(){
+    const r = mapViewport.getBoundingClientRect();
+    return Array.from(mapPtrs.values()).map(q => ({ x: q.x - r.left, y: q.y - r.top }));
+  }
+  // 사용자가 지도를 손으로 돌리면 헤딩업 자동 추적을 멈춘다(손가락과 나침반이 싸우지 않게)
+  function pauseHeadingUpByUser(){
+    const m = state.map; if (!m) return;
+    const was = m.headingUp;
+    m.headingUp = false;
+    m.bearingAnim = null;
+    state.mapHeadingAuto = false;
+    state.mapHeadingPending = false;
+    syncMapRotUI();
+    if (was) showToast('✋ 지도를 직접 돌렸어요 · 내 방향 자동 회전을 멈췄어요 ([🧭 내 방향]으로 다시 켜기)', 2300);
   }
   mapViewport.addEventListener('pointerdown', e => {
     if (state.view !== 'map') return;
@@ -1743,9 +1858,14 @@
     if (mapPtrs.size === 1) {
       mapDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, tx: state.map.tx, ty: state.map.ty, moved: false };
     } else if (mapPtrs.size === 2) {
-      const pts = Array.from(mapPtrs.values());
-      mapDrag = { pinch: true, d0: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)), s0: state.map.s, cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2, tx0: state.map.tx, ty0: state.map.ty };
+      const pts = mapPtsLocal();
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const m = state.map;
+      mapDrag = { pinch: true, d0: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)),
+        a0: Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x),
+        s0: m.s, b0: m.bearing || 0, cx: mid.x, cy: mid.y, tx0: m.tx, ty0: m.ty, rotated: false };
       suppressPinClick = true;
+      if (m.bearingAnim) m.bearingAnim = null;
     }
   });
   window.addEventListener('pointermove', e => {
@@ -1753,19 +1873,30 @@
     mapPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const m = state.map; if (!m || !mapDrag) return;
     if (mapPtrs.size >= 2 && mapDrag.pinch) {
-      const pts = Array.from(mapPtrs.values());
+      const pts = mapPtsLocal();
       const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+      const ang = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x);
+      let dAng = ((ang - mapDrag.a0) * 180 / Math.PI + 180) % 360;
+      if (dAng < 0) dAng += 360;
+      dAng -= 180;
+      const nb = norm360(mapDrag.b0 + dAng);
       const ns = clamp(mapDrag.s0 * (d / mapDrag.d0), m.minS, m.maxS);
       const k = ns / mapDrag.s0;
+      const dd = rad(nb - mapDrag.b0), cs = Math.cos(dd), sn = Math.sin(dd);
+      const vx = mapDrag.cx - mapDrag.tx0, vy = mapDrag.cy - mapDrag.ty0;
       m.s = ns;
-      m.tx = cx - (mapDrag.cx - mapDrag.tx0) * k;
-      m.ty = cy - (mapDrag.cy - mapDrag.ty0) * k;
+      m.bearing = nb;
+      // 두 손가락 시작 중간점의 지점을 지금 중간점으로 (회전+핀치 동시에 고정)
+      m.tx = cx - k * (vx * cs - vy * sn);
+      m.ty = cy - k * (vx * sn + vy * cs);
+      if (!mapDrag.rotated && Math.abs(dAng) > 6) { mapDrag.rotated = true; pauseHeadingUpByUser(); }
       clampMapView(); applyMapTransform();
     } else if (!mapDrag.pinch && e.pointerId === mapDrag.id) {
       const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
       if (!mapDrag.moved && Math.hypot(dx, dy) > 6) { mapDrag.moved = true; suppressPinClick = true; mapViewport.classList.add('dragging'); }
       if (mapDrag.moved) {
+        // 한 손가락 드래그 = 화면에 보이는 그대로(회전된 화면 기준) 손가락을 따라 이동
         m.tx = mapDrag.tx + dx; m.ty = mapDrag.ty + dy;
         clampMapView(); applyMapTransform();
       }
@@ -1801,6 +1932,134 @@
   dcArBtn.addEventListener('click', () => enterARFromMap('camera'));
   dcSimBtn.addEventListener('click', () => enterARFromMap('sim'));
   mapBackBtn.addEventListener('click', () => setView('map'));
+  mapCompassBtn.addEventListener('click', () => {
+    const m = state.map; if (!m) return;
+    m.headingUp = false;
+    state.mapHeadingAuto = false;
+    state.mapHeadingPending = false;
+    animateMapBearingTo(0, 420);
+    syncMapRotUI();
+    showToast('🧭 정북(0°) 기준으로 되돌렸어요', 1500);
+  });
+  mapHeadingBtn.addEventListener('click', () => { toggleMapHeadingUp(); });
+
+  /* =========================================================
+     지도 나침반 — 내 방향 기준(헤딩업) 회전
+     ========================================================= */
+  let mapCompassAttached = false;
+  let mapCompassLastT = 0;
+
+  function mapHeadingValue(){
+    return state.mapCompassHeading != null ? state.mapCompassHeading : norm360(state.heading);
+  }
+  function syncMapRotUI(){
+    const m = state.map; if (!m) return;
+    const b = m.bearing || 0;
+    if (mapCompassNeedle) mapCompassNeedle.style.transform = 'rotate(' + b.toFixed(1) + 'deg)';
+    if (mapCompassBtn) {
+      const northUp = Math.abs(angDiff(0, b)) < 0.5;
+      mapCompassBtn.classList.toggle('north', northUp);
+      mapCompassBtn.setAttribute('title', northUp ? '정북 기준 (북쪽이 위) · 누르면 정북 복귀' : '정북 보기 — 누르면 북쪽 위(0°)로 복귀');
+    }
+    if (mapHeadingBtn) {
+      mapHeadingBtn.classList.toggle('on', !!m.headingUp);
+      mapHeadingBtn.setAttribute('aria-pressed', m.headingUp ? 'true' : 'false');
+      mapHeadingBtn.classList.toggle('wait', !!(state.mapHeadingPending && !m.headingUp));
+    }
+  }
+  // iOS: webkitCompassHeading / Android: deviceorientationabsolute·absolute alpha — 0°/360° 경계 고려해 공통 처리
+  function compassFromOrientationEvent(e){
+    let hd = null, acc = null;
+    if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+      hd = e.webkitCompassHeading;
+      if (typeof e.webkitCompassAccuracy === 'number') acc = e.webkitCompassAccuracy;
+      if (acc != null && (acc < 0 || acc > 40)) return null;   // 보정 안 됨·오차 큼
+    } else if (typeof e.alpha === 'number' && isFinite(e.alpha) && (e.absolute === true || e.type === 'deviceorientationabsolute')) {
+      hd = headingFromAlpha(e.alpha);
+    }
+    if (hd == null || !isFinite(hd)) return null;
+    return { heading: norm360(hd), acc: acc };
+  }
+  function onMapOrient(e){
+    const now = performance.now();
+    if (now - mapCompassLastT < 40) return;
+    const hd = compassFromOrientationEvent(e);
+    if (!hd) return;
+    mapCompassLastT = now;
+    const prev = state.mapCompassHeading;
+    if (prev == null) state.mapCompassHeading = hd.heading;
+    else state.mapCompassHeading = norm360(prev + angDiff(hd.heading, prev) * 0.35);   // 0°/360° 경계 wrap-around 스무딩
+    state.mapCompassLive = true;
+    state.mapCompassAcc = hd.acc;
+    const m = state.map;
+    if (m && state.view === 'map' && !m.headingUp && state.mapCompassHeading != null) {
+      if (state.mapHeadingPending || state.mapHeadingAuto) {
+        state.mapHeadingPending = false;
+        state.mapHeadingAuto = false;
+        m.headingUp = true;
+        m.bearingAnim = null;
+        showToast('🧭 내 방향 기준으로 지도를 회전했어요 · [N]을 누르면 정북으로 돌아갑니다', 2400);
+      }
+    }
+    syncMapRotUI();
+  }
+  function attachMapCompass(){
+    if (mapCompassAttached) return;
+    mapCompassAttached = true;
+    if ('ondeviceorientationabsolute' in window) window.addEventListener('deviceorientationabsolute', onMapOrient, true);
+    window.addEventListener('deviceorientation', onMapOrient, true);
+  }
+  function initMapCompass(){
+    // 이벤트 리스너는 항상 붙여 둔다.
+    // · Android 등 권한 프롬프트 없이 방향값이 들어오는 기기: 첫 유효 나침반 값이 오면 자동으로 헤딩업.
+    // · iOS Safari: 권한 전에는 이벤트가 오지 않으므로 정북 고정으로 시작하고, [🧭 내 방향] 탭에서 requestPermission() 후 켜진다.
+    state.mapHeadingAuto = true;
+    attachMapCompass();
+  }
+  function toggleMapHeadingUp(){
+    const m = state.map; if (!m) return;
+    if (m.headingUp) {
+      m.headingUp = false; m.bearingAnim = null; state.mapHeadingPending = false;
+      syncMapRotUI();
+      showToast('🧭 내 방향 자동 회전을 껐어요 · [N]을 누르면 정북으로 돌아갑니다', 1700);
+      return;
+    }
+    const start = () => {
+      attachMapCompass();
+      m.bearingAnim = null;
+      if (state.mapCompassHeading != null) {
+        state.mapHeadingAuto = false;
+        state.mapHeadingPending = false;
+        m.headingUp = true;
+        syncMapRotUI();
+        showToast('🧭 내 방향 기준으로 지도를 돌립니다', 1600);
+      } else {
+        state.mapHeadingPending = true;
+        state.mapHeadingAuto = false;
+        syncMapRotUI();
+        showToast('🧭 나침반을 읽는 중… 잠시만 기다려 주세요', 1500);
+        setTimeout(() => {
+          if (state.mapHeadingPending && state.mapCompassHeading == null) {
+            state.mapHeadingPending = false;
+            syncMapRotUI();
+            showToast('🧭 이 기기에서는 나침반 값을 받지 못했어요 · 휴대폰에서 사용해 주세요', 2400);
+          }
+        }, 1500);
+      }
+    };
+    // 이미 나침반 값이 들어오고 있으면(권한 불필요 기기·이미 허용) 바로 켜기
+    if (state.mapCompassHeading != null) { start(); return; }
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try {
+        DeviceOrientationEvent.requestPermission().then(res => {
+          if (res === 'denied') { showToast('🧭 나침반 권한을 허용해야 내 방향 기준으로 볼 수 있어요', 2200); return; }
+          start();
+        }).catch(() => { showToast('🧭 나침반 권한을 받지 못했어요', 2000); });
+      } catch (err) { start(); }
+    } else {
+      start();
+    }
+  }
 
   /* ---------- 뷰 전환: 지도 ↔ AR ---------- */
   function setView(v){
@@ -1816,6 +2075,13 @@
       updateMapLocUI();
       syncMapSelection();
       if (state.selectedId) { renderDestCard(); showDestCard(); } else hideDestCard();
+      // AR 화면에 있는 동안 나침반 값이 잡혔으면 지도로 돌아오는 순간 헤딩업 자동 켜기
+      const mm = state.map;
+      if (mm && !mm.headingUp && state.mapHeadingAuto && state.mapCompassHeading != null) {
+        state.mapHeadingAuto = false;
+        mm.headingUp = true;
+        mm.bearingAnim = null;
+      }
       applyMapTransform();
     } else {
       resize();
@@ -3182,7 +3448,7 @@
 
   function loop(){
     requestAnimationFrame(loop);
-    if (state.view !== 'ar') { stepMapAnim(); return; }   // 첫 화면 지도: 지도 애니메이션만 처리
+    if (state.view !== 'ar') { stepMapBearing(); stepMapAnim(); return; }   // 첫 화면 지도: 지도 회전·애니메이션만 처리
 
     if (state.anim) {
       const a = state.anim;
@@ -3587,6 +3853,7 @@
     buildZoneRow();
     buildMap();             // 첫 화면: 수련원 전체 지도 (지형 SVG · 건물 발자국 · 핀 · 스팟)
     applyOverrides();      // localStorage의 현장 GPS 좌표 반영 + 거리 계산 + 좌표표 + 지도 반영
+    initMapCompass();      // 지도 나침반(헤딩업): Android는 자동, iOS는 [🧭 내 방향] 탭에서 권한 요청
 
     resize();
     setView('map');         // 기본 첫 화면 = 전체 지도 (카메라 권한 요청 없음)
