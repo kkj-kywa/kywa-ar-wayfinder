@@ -524,7 +524,7 @@
     background:rgba(34,211,238,.12);border:1px solid rgba(103,232,249,.42)}
   .dcTitle{flex:1;min-width:0}
   .dcName{font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dcDesc{font-size:11px;font-weight:600;color:#a9c0d3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dcDesc{display:none;font-size:11px;font-weight:600;color:#a9c0d3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dcClose{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#dbe9f4;font-size:12px;font-weight:800;cursor:pointer}
   .dcMeta{display:flex;align-items:center;gap:8px;min-width:0}
   .dcDist{font-size:22px;font-weight:800;color:#67e8f9;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
@@ -743,7 +743,7 @@
         <span class="dcIcon" id="dcIcon" aria-hidden="true">🏛️</span>
         <div class="dcTitle">
           <div class="dcName" id="dcName">건물을 선택하세요</div>
-          <div class="dcDesc" id="dcDesc"></div>
+          <div class="dcDesc" id="dcDesc" hidden></div>
         </div>
         <button id="dcClose" class="dcClose" type="button" aria-label="선택 해제">✕</button>
       </div>
@@ -878,20 +878,20 @@
     <div class="sheetBody">
       <p>국립중앙청소년수련원 연수생 길안내용 <b>WebAR 이정표 시제품</b>입니다. 단독 HTML 파일 하나로 동작하며 외부 서버로 보내는 요청이 0건입니다.</p>
       <h3>수련원 시설 명칭 (공식 자료 반영)</h3>
-      <p>본관동(강의실 18실·분임실 12실·사무실), 컨퍼런스홀(150석)·문화예술관·대강당(770석), 식당 A·B동(570석, A 150/B 350석), 종합체육관(체육관·실내수영장·중강당 180석), 생활관 A~E동(722명, A동 1층 안내데스크·보건실), 매점, 국제교류관(UN회의실·강의실 4실), 야외공연장(1,000석), 야영장(150명)·식기세척장, 민속관·다목적실, 천문대·도예실, 인라인스케이트장, 제2·제3주차장·전기차충전소, 챌린지코스(200명)·국궁장, 직원생활관. ‘도솔관·마루관’ 같은 별칭은 공식 자료에서 확인되지 않아 쓰지 않았습니다.</p>
+      <p>본관(강의실 18실·분임실 12실·사무실), 컨퍼런스홀(150석)·문화예술관·대강당(770석), 식당 A·B동(570석, A 150/B 350석), 종합체육관(체육관·실내수영장·중강당 180석), 생활관 A~E동(722명, A동 1층 안내데스크·보건실), 매점, 국제교류관(UN회의실·강의실 4실), 야외공연장(1,000석), 야영장(150명)·식기세척장, 민속관·다목적실, 천문대·도예실, 인라인스케이트장, 제2·제3주차장·전기차충전소, 챌린지코스(200명)·국궁장, 직원생활관. ‘도솔관·마루관’ 같은 별칭은 공식 자료에서 확인되지 않아 쓰지 않았습니다.</p>
       <h3>좌표 출처 — 실측(지도·위성사진 보정)</h3>
       <table aria-label="좌표 출처 표">
         <thead><tr><th>구분</th><th>시설</th><th>위도, 경도</th><th>출처</th></tr></thead>
         <tbody id="coordTableBody"></tbody>
       </table>
-      <p class="fine">실측 좌표는 네이버 지도 장소 좌표(2026-12-21 조회)를 기준으로 하고, 네이버 지도 위성뷰 사진 2장(① 본관·생활관·식당 중심 구역 ② 야영장·천문대·주차장·챌린지 외곽 구역)의 건물 픽셀 위치를 위경도 비례 변환(중심 구역 0.239 m/px, 외곽 구역 0.54 m/px)으로 대조해 보정했습니다. 지도의 도로·숲·주차장 윤곽은 OpenStreetMap 데이터를 단순화해 넣었습니다. (© OpenStreetMap contributors, ODbL) 본관 주차장 좌표는 본관동 북쪽에 그려진 주차장 윤곽(OpenStreetMap 제1주차장)의 도형 중심점을 위경도로 환산했습니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
+      <p class="fine">실측 좌표는 네이버 지도 장소 좌표(2026-12-21 조회)를 기준으로 하고, 네이버 지도 위성뷰 사진 2장(① 본관·생활관·식당 중심 구역 ② 야영장·천문대·주차장·챌린지 외곽 구역)의 건물 픽셀 위치를 위경도 비례 변환(중심 구역 0.239 m/px, 외곽 구역 0.54 m/px)으로 대조해 보정했습니다. 지도의 도로·숲·주차장 윤곽은 OpenStreetMap 데이터를 단순화해 넣었습니다. (© OpenStreetMap contributors, ODbL) 본관 주차장 좌표는 본관 북쪽에 그려진 주차장 윤곽(OpenStreetMap 제1주차장)의 도형 중심점을 위경도로 환산했습니다. 실내 층별 정보(예: 식당 지하1층, 201호 강의실)는 시연 시나리오용 가상 정보이므로 실제 운영 전 시설 실측과 층별 도면 확인이 필요합니다.</p>
       <h3>사용 방법</h3>
       <ul>
         <li><b>전체 지도(첫 화면)</b> — 페이지를 열면 카메라 권한 팝업 없이 수련원 캠퍼스 전체 지도가 먼저 뜹니다. 파란 점은 현재 위치(GPS를 허용하지 않으면 시뮬레이션 기준 위치 · 본관 앞 광장)입니다. 상단 <b>구역 버튼</b>(전체 보기 / 본관·생활관 구역 / 야영장·천문대 구역)으로 구역을 오가거나, 지도를 드래그하면 이동하고 <b>+ / −</b> 버튼·휠·핀치로 확대·축소합니다. <b>두 손가락으로 지도를 돌리면</b>(핀치+회전) 원하는 방향이 위로 오게 볼 수 있고, 왼쪽 <b>[🧭 내 방향]</b>을 누르면 휴대폰이 향한 방향이 위로 오도록 지도가 자동 회전합니다(지도를 직접 돌리면 자동 회전은 멈춥니다). <b>[N]</b>을 누르면 정북(0°)으로 돌아갑니다. 지도가 회전해도 시설 핀·이름표는 항상 똑바로 표시됩니다. 확대하면 생활관 A~E동·식당·매점·주차장 등 세부 핀이 나뉘어 보입니다.</li>
-        <li><b>목적지 고르기</b> — 건물 핀 또는 상단의 빠른 목적지 칩(본관동·대강당·식당·생활관·종합체육관 등)을 누르면 하단 카드에 한 줄 설명·현재 위치에서의 거리(m)·도보 예상 시간이 표시됩니다.</li>
+        <li><b>목적지 고르기</b> — 건물 핀 또는 상단의 빠른 목적지 칩(본관·대강당·식당·생활관·종합체육관 등)을 누르면 하단 카드에 건물 이름·현재 위치에서의 거리(m)·도보 예상 시간이 표시됩니다.</li>
         <li><b>AR로 길 찾기</b> — 카드의 <b>[📷 AR로 길 찾기]</b>를 누르면 실제 카메라·GPS·방위 센서로 AR 길안내가 바로 시작됩니다. <b>시뮬레이션으로 먼저 보기</b>를 누르면 그림 시뮬레이션으로 먼저 둘러봅니다.</li>
         <li><b>AR 화면</b> — 상단 <b>[🗺️ 지도]</b> 버튼으로 언제든 전체 지도로 돌아가 다른 건물을 고를 수 있습니다. 화면 좌우 드래그 또는 하단 방위각 슬라이더(0°~360°)로 주변을 둘러보고, 시야 ±40° 안의 건물이 AR 카드로 뜹니다.</li>
-        <li><b>목적지 선택</b> — AR 화면 상단 칩(대강당·식당·생활관·본관동 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다. <b>생활관</b> 칩은 현재 위치에서 가장 가까운 생활관 동(A~E동)을 안내합니다.</li>
+        <li><b>목적지 선택</b> — AR 화면 상단 칩(대강당·식당·생활관·본관 등)을 누르면 목적지 방향으로 시야가 돌고, 바닥 3D 화살표와 남은 거리가 강조됩니다. <b>생활관</b> 칩은 현재 위치에서 가장 가까운 생활관 동(A~E동)을 안내합니다.</li>
         <li><b>위치 프리셋</b> — 정문 주차장(제2주차장) / 본관 앞 광장 / 생활관 갈림길은 <b>시뮬레이션 모드에서만</b> 보입니다. 실제 카메라 AR이 켜지면 자동으로 숨겨집니다.</li>
         <li><b>실제 카메라 AR</b> — HTTPS 호스팅에서 후면 카메라·GPS·방위 센서를 사용합니다. 실패하면 시뮬레이션 모드로 자동 전환됩니다.</li>
         <li><b>실내 표지판 AR</b> — 가상 표지판 3종 또는 사진을 스캔하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
@@ -1055,9 +1055,9 @@
   ];
 
   const PLACES = [
-    { id:'main', name:'본관동', tag:'강의실 18실', badge:'강의·사무 · 강의실 18·분임 12', desc:'강의실 18실 · 분임실 12실 · 사무실', icon:'🏛️', lp:'t', cat:'lecture', zone:'core',
+    { id:'main', name:'본관', tag:'강의실 18실', badge:'강의·사무 · 강의실 18·분임 12', desc:'강의실 18실 · 분임실 12실 · 사무실', icon:'🏛️', lp:'t', cat:'lecture', zone:'core',
       lat:36.7917595, lng:127.2267673, src:'real', accent:'#22d3ee', w:56, h:30, style:'main', fp:{ w:82, h:45, rot:0 } },
-    { id:'main_parking', name:'본관 주차장', tag:'본관동 북쪽', badge:'주차 · 본관동 북쪽 주차장', desc:'본관동 북쪽 주차장 (OSM 제1주차장 윤곽 중심)', icon:'🅿️', lp:'r', cat:'parking', zone:'core', sm:true,
+    { id:'main_parking', name:'본관 주차장', tag:'본관 북쪽', badge:'주차 · 본관 북쪽 주차장', desc:'본관 북쪽 주차장 (OSM 제1주차장 윤곽 중심)', icon:'🅿️', lp:'r', cat:'parking', zone:'core', sm:true,
       lat:36.7927330, lng:127.2273915, src:'real', accent:'#67e8f9', w:35, h:92, style:'default', fp:{ w:34.6, h:92.4, rot:10.9, zone:true } },
     { id:'daegangdang', name:'대강당', tag:'770석', badge:'문화시설 · 770석 공연·집회', desc:'770석 규모의 공연·집회 시설', icon:'🎭', lp:'b', cat:'culture', zone:'core',
       lat:36.7910168, lng:127.2267540, src:'real', accent:'#fb923c', w:46, h:26, style:'hall', fp:{ w:53, h:34, rot:-3 } },
@@ -1119,7 +1119,7 @@
 
   // 첫 화면 지도 상단의 빠른 목적지 칩
   const QUICK_CHIPS = [
-    { id:'main', label:'본관동' },
+    { id:'main', label:'본관' },
     { id:'main_parking', label:'본관 주차장' },
     { id:'daegangdang', label:'대강당' },
     { id:'sikdang', label:'식당' },
@@ -1143,7 +1143,7 @@
     { id:'daegangdang', label:'대강당' },
     { id:'sikdang', label:'식당' },
     { id:'dorm', label:'생활관' },
-    { id:'main', label:'본관동' },
+    { id:'main', label:'본관' },
     { id:'main_parking', label:'본관 주차장' },
     { id:'gym', label:'종합체육관' },
     { id:'intl', label:'국제교류관' }
@@ -1307,11 +1307,9 @@
             '<span class="dist"><span class="num">0</span><small>m</small></span>' +
             '<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6 19.4 21 12 16.6 4.6 21Z" fill="currentColor"/></svg></span>' +
           '</div>' +
-          '<div class="badge"></div>' +
         '</div>' +
         '<div class="stem"></div><div class="pin"></div>';
       root.querySelector('.name').textContent = p.name;
-      root.querySelector('.badge').textContent = p.badge;
       cardsEl.appendChild(root);
       cardEls[p.id] = {
         root: root,
@@ -1946,7 +1944,7 @@
     const d = haversine(pos.lat, pos.lng, p.lat, p.lng);
     const f = fmtDist(d);
     dcName.textContent = p.name;
-    dcDesc.textContent = p.desc || p.badge;
+    dcDesc.textContent = ''; // 건물 상세설명 숨김(v7-edit)
     dcIcon.textContent = p.icon || '📍';
     dcIcon.style.borderColor = p.accent;
     dcDistNum.textContent = f.num;
