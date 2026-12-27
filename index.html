@@ -1,5 +1,6 @@
 <!doctype html>
-<html lang="ko">
+<!-- WebAR 이정표 v7 · 2026-12-27 · A* 보행로 우회경로 + 실내 체크포인트(QR) + 턴바이트턴 -->
+<html lang="ko" data-app-version="v7">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -550,6 +551,97 @@
   body.map-selected #mapHint{opacity:0}
   #mapView.zoomed #mapHint{opacity:0}
 
+
+  /* ================= v7: 경로 요약·옵션 (destCard) ================= */
+  .dcRoute{display:flex;flex-direction:column;gap:3px;background:rgba(34,211,238,.08);border:1px solid rgba(103,232,249,.28);border-radius:12px;padding:7px 9px}
+  .dcRoute[hidden]{display:none}
+  .dcRouteTop{display:flex;align-items:center;gap:6px}
+  .dcRouteBadge{font-size:8.5px;font-weight:800;color:#062128;background:var(--cyan);border-radius:5px;padding:2px 5px;letter-spacing:.02em;white-space:nowrap}
+  .dcRouteBadge.plain{background:#fbbf24}
+  #dcRouteMeta{font-size:10.5px;font-weight:800;color:#dffaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #dcRouteTxt{font-size:11px;font-weight:700;line-height:1.4;color:#cfe9f7}
+  .dcOpts{display:flex;gap:6px}
+  .dcOpt{flex:1;min-width:0;height:30px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#b9cfe0;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit;padding:0 6px;letter-spacing:-.02em}
+  .dcOpt.on{border-color:rgba(103,232,249,.85);background:linear-gradient(135deg, rgba(34,211,238,.26), rgba(52,211,153,.14));color:#f0fbff}
+  /* ================= v7: 지도 A* 경로 폴리라인 ================= */
+  #mapRouteSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1;display:none}
+  #mapRouteSvg polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  #mapRouteSvg .rtGlow{stroke:rgba(103,232,249,.30);stroke-width:11}
+  #mapRouteSvg .rtWalk{stroke:#67e8f9;stroke-width:3.6;filter:drop-shadow(0 0 4px rgba(34,211,238,.6))}
+  #mapRouteSvg .rtIndoor{stroke:#fbbf24;stroke-width:3.6;stroke-dasharray:8 6;filter:drop-shadow(0 0 4px rgba(251,191,36,.55))}
+  #mapRouteSvg .rtStairs{stroke:#f472b6;stroke-width:3.2;stroke-dasharray:2 5}
+  #mapRouteSvg .rtAccess{stroke:#34d399;stroke-width:3.2;stroke-dasharray:10 4}
+  #mapRouteArrow{fill:#67e8f9;stroke:rgba(5,16,27,.9);stroke-width:1.4;stroke-linejoin:round}
+  #mapRouteEnd{fill:#fb923c;stroke:#fff;stroke-width:2}
+  #mapRouteStart{fill:#3b82f6;stroke:#fff;stroke-width:2}
+  #mapRouteBadges{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4}
+  .rtBadge{position:absolute;transform:translate(-50%,-50%);font-size:9px;font-weight:800;color:#20140a;background:#fbbf24;border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:2px 6px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+  .rtBadge.stairs{background:#f472b6}
+  .rtBadge.access{background:#34d399}
+  #mapLocChip.cp{border-color:rgba(251,191,36,.6);color:#ffe9c4}
+  #mapLocChip.cp .ldot{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+  /* ================= v7: AR 턴바이트턴 카드 ================= */
+  #turnCard{display:none;position:absolute;left:12px;right:12px;bottom:calc(186px + env(safe-area-inset-bottom));z-index:21;flex-direction:column;gap:6px;
+    background:linear-gradient(160deg, rgba(8,30,42,.94), rgba(5,15,26,.92));border:1px solid rgba(103,232,249,.48);border-radius:16px;
+    padding:9px 11px 9px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  body.view-ar.tab-outdoor #turnCard{display:flex}
+  .tcHead{display:flex;align-items:center;gap:6px}
+  .tcStep{font-size:9.5px;font-weight:800;color:#062128;background:var(--cyan2);border-radius:999px;padding:2px 7px;white-space:nowrap}
+  .tcMode{font-size:9px;font-weight:800;color:#9fe9f7;background:rgba(34,211,238,.12);border:1px solid rgba(103,232,249,.3);border-radius:999px;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tcMode.cp{color:#20140a;background:#fbbf24;border-color:rgba(255,255,255,.6)}
+  .tcMain{display:flex;align-items:center;gap:9px}
+  .tcGlyph{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;line-height:1;
+    background:rgba(251,146,60,.18);border:1px solid rgba(251,146,60,.6);color:#ffd7b3}
+  .tcText{flex:1;min-width:0}
+  .tcTitle{font-size:14px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.3}
+  .tcSub{font-size:10px;font-weight:700;color:#a9c6da;margin-top:2px;line-height:1.35}
+  .tcFoot{display:flex;align-items:center;gap:6px}
+  .tcRemain{flex:1;min-width:0;font-size:10px;font-weight:800;color:#dffaff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tcBtn{flex:none;height:29px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#e4f2fb;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit}
+  .tcBtn.primary{border-color:rgba(251,146,60,.8);background:linear-gradient(135deg, rgba(251,146,60,.35), rgba(249,115,22,.2));color:#fff}
+  .tcBtn[hidden]{display:none}
+  .tcBtn[disabled]{opacity:.5;cursor:default}
+  .tcOpts{display:flex;gap:6px}
+  .tcOpt{flex:1;min-width:0;height:25px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#b9cfe0;font-size:9.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+  .tcOpt.on{border-color:rgba(103,232,249,.8);background:rgba(34,211,238,.2);color:#f0fbff}
+  body.view-ar.tab-outdoor #toast{bottom:calc(352px + env(safe-area-inset-bottom))}
+  #banner.cp{color:#ffe9c4;background:rgba(46,29,7,.85);border-color:rgba(251,191,36,.65)}
+  #banner.cp .dot{background:#fbbf24;box-shadow:0 0 8px #fbbf24}
+  /* ================= v7: QR 스캔 시트 ================= */
+  #qrBackdrop{position:absolute;inset:0;z-index:75;background:rgba(2,8,14,.62);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.qr-open #qrBackdrop{opacity:1;pointer-events:auto}
+  #qrSheet{position:absolute;left:0;right:0;bottom:0;z-index:76;max-height:84%;display:flex;flex-direction:column;gap:8px;padding:12px 14px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(9,24,37,.98), rgba(4,13,22,.99));border-top:1px solid rgba(103,232,249,.4);border-radius:22px 22px 0 0;
+    box-shadow:0 -18px 50px rgba(0,0,0,.6);transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.25,1), visibility .26s;overflow-y:auto}
+  body.qr-open #qrSheet{transform:none;visibility:visible}
+  .qrHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .qrHead h2{margin:0;font-size:14px;font-weight:800}
+  .qrIntro{margin:0;font-size:10.5px;line-height:1.5;color:#a9c0d3}
+  #qrScanBox{position:relative;height:132px;border-radius:14px;overflow:hidden;background:#04101a;border:1px solid rgba(103,232,249,.3);display:grid;place-items:center;flex:none}
+  #qrVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.85}
+  .qrFrame{position:absolute;width:92px;height:92px;border:2px solid var(--cyan2);border-radius:12px;box-shadow:0 0 0 999px rgba(2,8,14,.35)}
+  #qrScanMsg{position:absolute;bottom:5px;left:8px;right:8px;text-align:center;font-size:10px;font-weight:800;color:#dffaff;text-shadow:0 1px 4px #000}
+  .cpList{display:flex;flex-direction:column;gap:6px}
+  .cpBtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid rgba(103,232,249,.3);border-radius:12px;padding:8px 9px;cursor:pointer;background:rgba(34,211,238,.08);color:#eaf7fd;font-family:inherit}
+  .cpBtn b{font-size:12px;font-weight:800;display:block}
+  .cpBtn small{font-size:9.5px;color:#9db4c8;display:block;margin-top:1px;line-height:1.35}
+  .cpBtn .cpGo{margin-left:auto;flex:none;font-size:9.5px;font-weight:800;color:#062128;background:var(--cyan);padding:4px 8px;border-radius:999px;white-space:nowrap}
+  /* ================= v7: 관리자 경로 편집·QR ================= */
+  .adminSec{display:flex;flex-direction:column;gap:7px;background:rgba(8,22,36,.55);border:1px solid rgba(103,232,249,.22);border-radius:14px;padding:10px}
+  .adminSec h3{margin:0;font-size:12.5px;font-weight:800;color:#dffaff}
+  .adminSec label.adminLbl{display:flex;flex-direction:column;gap:4px;margin-top:0;color:var(--cyan2)}
+  .adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .adminSec input[type=text],.adminSec select{width:100%;border:1px solid rgba(103,232,249,.3);border-radius:10px;background:rgba(4,14,24,.85);color:#eaf6fd;font-size:12px;font-weight:700;padding:8px 9px;font-family:inherit;min-width:0}
+  .adminSec .adminBtn{width:100%}
+  .adminRowBtns{display:flex;gap:6px;flex-wrap:wrap}
+  .adminRowBtns .adminBtn{flex:1;min-width:120px;width:auto;font-size:11.5px;padding:8px 6px}
+  #rvEdgeList{display:flex;flex-direction:column;gap:4px}
+  .rvEdge{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#cfe4f2;background:rgba(255,255,255,.05);border-radius:9px;padding:5px 7px}
+  .rvEdge span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rvEdge button{flex:none;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#ffd7b3;font-size:9.5px;font-weight:800;border-radius:8px;padding:3px 6px;cursor:pointer;font-family:inherit}
+  #cpQrCanvas{width:170px;height:170px;align-self:center;background:#fff;border-radius:10px}
+  #cpQrUrl{font-size:10px;font-weight:700;color:#9fe9f7;word-break:break-all;background:rgba(4,14,24,.85);border:1px solid rgba(103,232,249,.25);border-radius:9px;padding:6px 8px}
+
   @media (prefers-reduced-motion:reduce){
     .scanLine,.inArrow .inner,.mapPin.sel .ring,#mapMe .mePulse{animation:none}
   }
@@ -620,6 +712,8 @@
     <div id="mapViewport">
       <div id="mapPlane"><svg id="mapSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g id="mapTerrain"></g><g id="mapBuildings"></g></svg></div>
       <div id="mapOverlay">
+        <svg id="mapRouteSvg" aria-hidden="true" focusable="false"><g id="mapRouteGlowG"></g><g id="mapRouteSegG"></g><path id="mapRouteArrow" d="M10 0 L-7 -6 L-3.5 0 L-7 6 Z"></path><circle id="mapRouteStart" r="4.5"></circle><circle id="mapRouteEnd" r="5"></circle></svg>
+        <div id="mapRouteBadges" aria-hidden="true"></div>
         <div id="mapMe" aria-hidden="true"><span class="meCone"></span><span class="mePulse"></span><span class="meDot"></span></div>
         <div id="mapSpots" aria-hidden="true"></div>
         <div id="mapPins"></div>
@@ -658,6 +752,14 @@
         <span class="dcWalk">🚶 도보 <b id="dcWalk">약 1분</b></span>
         <span class="dcFrom" id="dcFrom"></span>
       </div>
+      <div id="dcRoute" class="dcRoute" hidden>
+        <div class="dcRouteTop"><span class="dcRouteBadge" id="dcRouteBadge">A* 보행로</span><span id="dcRouteMeta"></span></div>
+        <div id="dcRouteTxt"></div>
+      </div>
+      <div class="dcOpts" role="group" aria-label="경로 옵션">
+        <button id="optIndoor" class="dcOpt on" type="button" aria-pressed="true">🏢 실내 통과 포함</button>
+        <button id="optAccessible" class="dcOpt" type="button" aria-pressed="false">♿ 계단 우회</button>
+      </div>
       <button id="dcArBtn" class="dcArBtn" type="button"><span class="ic" aria-hidden="true">📷</span>AR로 길 찾기</button>
       <button id="dcSimBtn" class="dcSimBtn" type="button">시뮬레이션으로 먼저 보기</button>
     </section>
@@ -692,10 +794,34 @@
     <button id="dbClose" class="dbClose" type="button" aria-label="목적지 해제">✕</button>
   </div>
 
+  <section id="turnCard" aria-label="구간별 길안내" aria-live="polite">
+    <div class="tcHead">
+      <span class="tcStep" id="tcStep">구간 안내 대기</span>
+      <span class="tcMode" id="tcMode">A* 보행로</span>
+    </div>
+    <div class="tcMain">
+      <span class="tcGlyph" id="tcGlyph" aria-hidden="true">🧭</span>
+      <div class="tcText">
+        <div class="tcTitle" id="tcTitle">목적지를 고르거나 QR을 스캔하세요</div>
+        <div class="tcSub" id="tcSub">보행로를 따라 다음 웨이포인트 방향·거리를 알려줍니다</div>
+      </div>
+    </div>
+    <div class="tcFoot">
+      <span class="tcRemain" id="tcRemain"></span>
+      <button id="tcNext" class="tcBtn primary" type="button" hidden>다음 구간 →</button>
+      <button id="tcQr" class="tcBtn" type="button">📷 QR/표지판 스캔</button>
+    </div>
+    <div class="tcOpts" role="group" aria-label="경로 옵션">
+      <button id="tcIndoor" class="tcOpt on" type="button" aria-pressed="true">🏢 실내 통과 포함</button>
+      <button id="tcAccess" class="tcOpt" type="button" aria-pressed="false">♿ 계단 우회</button>
+    </div>
+  </section>
+
   <section id="indoorPanel" aria-label="실내 표지판 스캔">
     <div class="indoorIntro" id="indoorIntro">
       <h2><span class="tag">INDOOR</span>실내 표지판을 스캔하세요</h2>
       <p>가상 표지판 3종 중 하나를 누르거나 사진을 넣으면, 마커를 인식해 실내 방향 화살표를 AR로 겹쳐 보여줍니다.</p>
+      <p>※ 실내 사진 이미지 마커 인식(MindAR 등)은 별도 마커 학습 파일이 필요해 아직 미포함입니다. 지금은 실외 AR의 <b>[📷 QR/표지판 스캔]</b>·QR 링크(<code>?cp=…</code>)·체크포인트 선택으로 같은 실내 안내를 0원으로 제공합니다.</p>
       <div class="signList">
         <button class="signBtn" type="button" data-sign="elevator">
           <span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9.5 8.5 12 6l2.5 2.5M9.5 15.5 12 18l2.5-2.5"/></svg></span>
@@ -769,7 +895,11 @@
         <li><b>위치 프리셋</b> — 정문 주차장(제2주차장) / 본관 앞 광장 / 생활관 갈림길은 <b>시뮬레이션 모드에서만</b> 보입니다. 실제 카메라 AR이 켜지면 자동으로 숨겨집니다.</li>
         <li><b>실제 카메라 AR</b> — HTTPS 호스팅에서 후면 카메라·GPS·방위 센서를 사용합니다. 실패하면 시뮬레이션 모드로 자동 전환됩니다.</li>
         <li><b>실내 표지판 AR</b> — 가상 표지판 3종 또는 사진을 스캔하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
+        <li><b>v7 보행로 길안내(A* 우회경로)</b> — 목적지를 고르면 지도에 직선 대신 실제 보행로를 따라 <b>A* 최단경로</b>가 그려지고, 건물 안을 통과하는 구간은 <b>점선 + 🏢 통과 배지</b>로 표시됩니다. 목적지 카드에 총 보행 거리·예상 도보 시간·경로 요약(예: 정문 주차장 → 본관 로비 통과 → 생활관 A동)이 나오며, <b>[🏢 실내 통과 포함/우회]</b>·<b>[♿ 계단 우회]</b> 토글로 경로를 바꿀 수 있습니다.</li>
+        <li><b>AR 턴바이트턴</b> — AR 화면 아래 카드가 다음 웨이포인트까지의 거리와 회전 방향(예: <b>30m 앞 우회전 ↪</b>, <b>본관 정문 진입 → 로비 지나 동측 출입구 🚪</b>, <b>계단 이용 구간 🪜</b>)을 안내하고, 웨이포인트 12m 안에 들어오거나 <b>[다음 구간 →]</b>을 누르면 자동으로 다음 구간으로 넘어갑니다.</li>
+        <li><b>실내 체크포인트(QR)</b> — <b>[📷 QR/표지판 스캔]</b> 버튼 또는 벽면 QR 링크(<code>?cp=main_lobby</code>, 예: <code>?cp=main_lobby&amp;dest=sikdang</code>)로 실내 위치를 확정하면 GPS 오차 없이 그 자리에서 실내 복도 턴바이트턴이 시작됩니다. 관리자 ⚙️에서 체크포인트별 QR 이미지·링크를 만들 수 있습니다.</li>
       </ul>
+      <p class="fine">v7 보행로 경로 그래프는 위성사진(2026-12-21)·OSM 도로를 바탕으로 만든 <b>1차 추정 뼈대</b>이며 실내 층·복도 위치도 시연용 추정입니다. 현장 실측 GPS로 미세 조정이 필요하며, ⚙️ 관리자 <b>경로 그래프 편집</b>에서 노드·엣지를 고치고 <b>경로 JSON</b>으로 내보내거나 가져올 수 있습니다.</p>
       <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 지도 현재 위치 표시와 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관됩니다.</p>
       <div class="sheetBtns">
         <button id="fullBtn2" type="button" class="primary">전체 화면으로 보기</button>
@@ -804,7 +934,64 @@
       <div id="adminStatus" class="adminStatus" role="status" aria-live="polite"></div>
       <div class="adminList" id="adminList"></div>
       <textarea id="adminPreview" class="adminPreview" readonly aria-label="수정된 좌표 미리보기"></textarea>
+      <div class="adminSec" id="adminRouteSec">
+        <h3>🗺️ 경로 그래프 편집 (v7 · A* 보행로)</h3>
+        <p class="adminManualHint">위성사진·OSM 도로 기준 1차 추정 보행로입니다. 좌표를 붙여넣거나 현장 GPS로 노드를 고치고 <b>[⬇️ 경로 JSON 내보내기]</b>로 공유하세요. 편집 내용은 이 기기 브라우저(localStorage)에만 저장됩니다. <span id="rvNodeCount"></span></p>
+        <label class="adminLbl" for="rvNodeSel">편집할 노드</label>
+        <select id="rvNodeSel"></select>
+        <div class="adminGrid">
+          <label class="adminLbl" for="rvName">이름<input id="rvName" type="text" autocomplete="off"></label>
+          <label class="adminLbl" for="rvKind">종류<select id="rvKind"><option value="path">path · 보행로</option><option value="junction">junction · 갈림길</option><option value="entrance">entrance · 출입문</option><option value="stairs">stairs · 계단</option><option value="indoor">indoor · 실내</option></select></label>
+          <label class="adminLbl" for="rvLatLng">위도, 경도<input id="rvLatLng" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="36.791487, 127.224914"></label>
+          <label class="adminLbl" for="rvFloor">층 (실내)<input id="rvFloor" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
+          <label class="adminLbl" for="rvBuild">건물 ID<input id="rvBuild" type="text" autocomplete="off" placeholder="예: main"></label>
+          <label class="adminLbl" for="rvShort">짧은 이름<input id="rvShort" type="text" autocomplete="off" placeholder="예: 정문"></label>
+          <label class="adminLbl" for="rvPlaceSel">연결 시설(place)<select id="rvPlaceSel"></select></label>
+          <label class="adminLbl" for="rvHint">실내 힌트<input id="rvHint" type="text" autocomplete="off" placeholder="예: 계단 왼쪽"></label>
+        </div>
+        <div class="adminRowBtns">
+          <button id="rvSaveNode" class="adminBtn primary" type="button">💾 노드 저장</button>
+          <button id="rvGpsNode" class="adminBtn" type="button">📍 현재 GPS 넣기</button>
+          <button id="rvAddNode" class="adminBtn" type="button">➕ 새 노드 추가</button>
+          <button id="rvDelNode" class="adminBtn danger" type="button">🗑 노드 삭제</button>
+        </div>
+        <div id="rvEdgeList"></div>
+        <div class="adminGrid">
+          <label class="adminLbl" for="rvEdgeTo">연결할 노드<select id="rvEdgeTo"></select></label>
+          <label class="adminLbl" for="rvEdgeKind">엣지 종류<select id="rvEdgeKind"><option value="walk">walk · 보행로</option><option value="indoor_pass">indoor_pass · 실내 통과</option><option value="stairs">stairs · 계단</option><option value="accessible">accessible · 무장애(엘리베이터)</option></select></label>
+        </div>
+        <label class="adminLbl" for="rvEdgeLabel">엣지 라벨(선택)<input id="rvEdgeLabel" type="text" autocomplete="off" placeholder="예: 본관 정문 → 1층 로비"></label>
+        <button id="rvAddEdge" class="adminBtn" type="button">🔗 엣지 연결</button>
+        <div class="adminRowBtns">
+          <button id="rvExport" class="adminBtn" type="button">⬇️ 경로 JSON 내보내기</button>
+          <label class="adminBtn" for="rvImportFile" style="text-align:center;cursor:pointer">⬆️ 경로 JSON 가져오기<input id="rvImportFile" type="file" accept=".json,application/json" hidden></label>
+          <button id="rvReset" class="adminBtn danger" type="button">↩️ 경로 기본값 초기화</button>
+        </div>
+        <div id="rvStatus" style="min-height:14px;font-size:10.5px;font-weight:700;color:#8fe9f7"></div>
+      </div>
+      <div class="adminSec" id="adminQrSec">
+        <h3>📱 체크포인트 QR 링크 (실내 위치 확정)</h3>
+        <p class="adminManualHint">체크포인트별 QR을 인쇄해 안내판·벽면에 붙이면, 스캔 한 번으로 브라우저가 열리며 해당 실내 위치가 확정됩니다(URL <code>?cp=아이디</code>). QR 이미지는 외부 API 없이 기기에서 바로 생성됩니다. ※ 실내 사진 이미지 마커 인식(MindAR 등)은 별도 마커 학습 파일이 필요해 아직 미포함입니다 — 지금은 QR URL + 체크포인트 선택으로 동일하게 동작합니다.</p>
+        <label class="adminLbl" for="cpQrSel">체크포인트</label>
+        <select id="cpQrSel"></select>
+        <div id="cpQrUrl"></div>
+        <canvas id="cpQrCanvas" width="220" height="220" aria-label="체크포인트 QR 코드"></canvas>
+        <p class="adminManualHint" id="cpQrHint"></p>
+        <div class="adminRowBtns">
+          <button id="cpQrCopy" class="adminBtn" type="button">📋 링크 복사</button>
+          <button id="cpQrDownload" class="adminBtn" type="button">⬇️ QR 이미지 저장</button>
+        </div>
+      </div>
     </div>
+  </section>
+
+  <div id="qrBackdrop"></div>
+  <section id="qrSheet" role="dialog" aria-modal="true" aria-label="QR·체크포인트로 실내 위치 확정">
+    <div class="qrHead"><h2>📷 QR / 표지판 스캔 · 실내 위치 확정</h2><button id="qrClose" class="dbClose" type="button" aria-label="닫기">✕</button></div>
+    <p class="qrIntro">안내판·벽면의 QR을 비추면 브라우저가 <code>?cp=…</code> 링크를 읽어 실내 위치를 확정하고, 그 자리에서 다음 구간 안내를 시작합니다. 카메라 QR 인식이 안 되는 브라우저에서는 아래 체크포인트를 직접 고르세요.</p>
+    <div id="qrScanBox"><video id="qrVideo" playsinline muted aria-hidden="true"></video><div class="qrFrame" aria-hidden="true"></div><div id="qrScanMsg">QR 비추는 중…</div></div>
+    <button id="qrRetryBtn" class="adminBtn primary" type="button">📷 카메라로 QR 스캔 시작</button>
+    <div class="cpList" id="cpList"></div>
   </section>
 </main>
 
@@ -1618,12 +1805,12 @@
           state.mapGeoState = 'ok';
           state.mapGps = { lat: lat, lng: lng, acc: pos.coords.accuracy || 0 };
         }
-        updateMapLocUI(); updateOverlay();
+        updateMapLocUI(); if (typeof v7OnDerived === 'function') v7OnDerived(); updateOverlay();
         if (state.selectedId) renderDestCard();
       }, () => {
         state.mapGeoState = 'denied';
         state.mapGps = null;
-        updateMapLocUI(); updateOverlay();
+        updateMapLocUI(); if (typeof v7OnDerived === 'function') v7OnDerived(); updateOverlay();
         if (state.selectedId) renderDestCard();
       }, { enableHighAccuracy: true, maximumAge: 4000, timeout: 12000 });
     } catch (err) {
@@ -1632,6 +1819,7 @@
     }
   }
   function updateMapLocUI(){
+    if (typeof v7MapLocOverride === 'function' && v7MapLocOverride()) return;
     const st = state.mapGeoState;
     let txt, sim = false;
     const pr = PRESETS.find(x => x.id === state.presetId) || PRESETS[1];
@@ -1681,11 +1869,12 @@
       dormClusterEl.classList.toggle('sel', selIsDorm);
       dormClusterEl.querySelector('.lbl').textContent = selIsDorm ? selP.name : '생활관 A~E동';
     }
-    const mp = mapProjectPos(getMapPos());
+    const mp = mapProjectPos((typeof v7 !== 'undefined' && v7.cpId) ? v7CurrentPos() : getMapPos());
     const meSc = mapPlaneToScreen(mp.x, mp.y);
     mapMe.style.transform = 'translate(' + meSc.x.toFixed(1) + 'px,' + meSc.y.toFixed(1) + 'px)';
     // 내 위치 방향 콘(부채꼴) — 현재 방위 + 지도 회전각(헤딩업이면 항상 위를 향함)
     if (mapMeCone) mapMeCone.style.transform = 'rotate(' + norm360(mapHeadingValue() + (m.bearing || 0)).toFixed(1) + 'deg)';
+    if (typeof v7UpdateMapRoute === 'function') v7UpdateMapRoute();
     mapSpotEls.forEach(sp => { const q = mapPlaneToScreen(sp.x, sp.y); sp.el.style.transform = 'translate(' + q.x.toFixed(1) + 'px,' + q.y.toFixed(1) + 'px)'; });
     // 축척 막대
     const meters = 72 / s;
@@ -1715,6 +1904,7 @@
     const m = state.map;
     const zr = m ? m.s / m.baseS : 1;
     state.selectedId = id;
+    if (typeof v7SetDestPlace === 'function') v7SetDestPlace(id);
     syncMapSelection();
     renderDestCard();
     showDestCard();
@@ -1726,6 +1916,7 @@
   function clearSelection(){
     if (!state.selectedId) return;
     state.selectedId = null;
+    if (typeof v7ClearDest === 'function') v7ClearDest();
     syncMapSelection();
     hideDestCard();
   }
@@ -1762,6 +1953,7 @@
     dcDistUnit.textContent = f.unit;
     dcWalk.textContent = walkTxt(d);
     dcFrom.textContent = pos.src === 'gps' ? '현재 GPS 위치 기준' : '시뮬레이션 기준 위치(' + pos.label + ') 기준';
+    if (typeof v7RefreshDestRoute === 'function') v7RefreshDestRoute();
     destCard.dataset.place = id;
   }
   function showDestCard(){
@@ -2086,6 +2278,7 @@
     } else {
       resize();
       if (state.source !== 'camera') setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
+      if (typeof v7OnViewAR === 'function') v7OnViewAR();
     }
   }
 
@@ -2103,6 +2296,7 @@
       setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
       showToast('시뮬레이션으로 먼저 체험합니다', 1500);
     }
+    if (typeof v7OnEnterAR === 'function') v7OnEnterAR();
   }
 
   /* =========================================================
@@ -2152,6 +2346,7 @@
      위치·거리 계산
      ========================================================= */
   function getMyPos(){
+    if (typeof v7 !== 'undefined' && v7.cpId) { const cn7 = v7Node(v7.cpId); if (cn7) return { lat: cn7.lat, lng: cn7.lng, label: '체크포인트 · ' + cn7.name, src: 'checkpoint' }; }
     if (state.source === 'camera' && state.gps) {
       return { lat: state.gps.lat, lng: state.gps.lng, label: '현재 위치(GPS)', src: 'gps' };
     }
@@ -2171,6 +2366,7 @@
     state.radarRange = niceRange(Math.max(120, maxD * 1.05));
     refreshCardDistances();
     updateDestStatic();
+    if (typeof v7OnDerived === 'function') v7OnDerived();
   }
 
   function refreshCardDistances(){
@@ -2222,6 +2418,7 @@
 
   function setDest(id){
     const realId = resolveDestId(id);
+    if (typeof v7SetDestChip === 'function') v7SetDestChip(id, realId);
     state.destChip = id;
     state.destId = realId;
     chipEls.forEach(c => {
@@ -2241,7 +2438,7 @@
     updateDestStatic(der);
     destBanner.classList.add('show');
     hideDragHint();
-    if (!state.sensorLive) animateHeadingTo(der.b, 520);
+    if (!state.sensorLive) { const gb7 = (typeof v7GuideBearing === 'function') ? v7GuideBearing() : null; animateHeadingTo(gb7 != null ? gb7 : der.b, 520); }
     showToast('목적지: ' + der.p.name + ' · ' + fmtDist(der.d).txt, 1500);
   }
 
@@ -2249,6 +2446,7 @@
   function setDestDirect(placeId){
     const p = PLACES.find(x => x.id === placeId);
     if (!p) return;
+    if (typeof v7SetDestPlace === 'function') v7SetDestPlace(placeId);
     state.destId = placeId;
     let chip = placeId;
     if (p.group === 'dorm') chip = 'dorm';
@@ -2268,7 +2466,7 @@
     updateDestLive();
     destBanner.classList.add('show');
     hideDragHint();
-    if (!state.sensorLive) animateHeadingTo(der.b, 520);
+    if (!state.sensorLive) { const gb7 = (typeof v7GuideBearing === 'function') ? v7GuideBearing() : null; animateHeadingTo(gb7 != null ? gb7 : der.b, 520); }
   }
 
   function updateDestStatic(der){
@@ -2282,6 +2480,7 @@
   function setPreset(id){
     if (state.presetId === id && state.source !== 'camera') { /* 같은 위치여도 재계산 */ }
     state.presetId = id;
+    if (typeof v7ClearCheckpoint === 'function') v7ClearCheckpoint(true);
     presetEls.forEach(b => {
       const on = b.dataset.id === id;
       b.classList.toggle('on', on);
@@ -2367,6 +2566,7 @@
 
   function updateCamBanner(){
     if (state.source !== 'camera') return;
+    if (typeof v7 !== 'undefined' && v7.cpId) { const cp7 = v7CheckpointById(v7.cpId); setBanner('cp', '실내 체크포인트 · ' + (cp7 ? cp7.name : v7.cpId) + ' · 실제 카메라 AR'); return; }
     const parts = ['실제 카메라 AR'];
     if (state.gps) parts.push('GPS ±' + Math.max(1, Math.round(state.gps.acc)) + 'm');
     else if (state.geoState === 'denied') parts.push('GPS 권한 없음 · 프리셋 기준');
@@ -3162,7 +3362,8 @@
       // 목적지 집중 모드: 선택한 목적지 카드 하나만 강조해 보여줌
       const td = state.derived.find(x => x.p.id === destId);
       if (td) {
-        const trel = angDiff(td.b, hdg);
+        const gb7c = (typeof v7GuideBearing === 'function') ? v7GuideBearing() : null;
+        const trel = angDiff(gb7c != null ? gb7c : td.b, hdg);
         if (td.d >= 8 && Math.abs(trel) <= 43.5) cands.push({ d: td, rel: trel });
       }
     } else {
@@ -3277,11 +3478,15 @@
       ctx.restore();
     }
 
-    // 목적지 3D 화살표
-    if (state.destId === 'all') return;
-    const der = state.derived.find(d => d.p.id === state.destId);
-    if (!der) return;
-    const rel = angDiff(der.b, state.heading);
+    // 목적지 3D 화살표 (v7: 다음 웨이포인트 방향 우선)
+    let guideB7 = (typeof v7GuideBearing === 'function') ? v7GuideBearing() : null;
+    if (guideB7 == null) {
+      if (state.destId === 'all') return;
+      const der = state.derived.find(d => d.p.id === state.destId);
+      if (!der) return;
+      guideB7 = der.b;
+    }
+    const rel = angDiff(guideB7, state.heading);
 
     ctx.save();
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -3430,7 +3635,26 @@
   }
 
   function updateDestLive(){
-    if (state.tab !== 'outdoor' || state.destId === 'all') return;
+    if (state.tab !== 'outdoor') return;
+    const live7 = (typeof v7RouteLive === 'function') ? v7RouteLive() : null;
+    if (live7) {
+      const rel = angDiff(live7.bearing, state.heading);
+      const rot = Math.round(rel);
+      if (Math.abs(rot - lastDbRot) >= 1) { dbArrowSvg.style.transform = 'rotate(' + rel.toFixed(1) + 'deg)'; lastDbRot = rot; }
+      const a = Math.abs(rel);
+      let dt;
+      if (live7.arrived) dt = '도착';
+      else if (a < 8) dt = '정면 · 다음 구간';
+      else dt = (rel < 0 ? '왼쪽 ' : '오른쪽 ') + Math.round(a) + '°';
+      if (dt !== lastDbDir) { dbDir.textContent = dt; lastDbDir = dt; }
+      const dTxt2 = fmtDist(Math.max(0, live7.remaining)).txt;
+      if (dbDist.textContent !== dTxt2) dbDist.textContent = dTxt2;
+      const pl7 = live7.placeId ? PLACES.find(p => p.id === live7.placeId) : null;
+      const nm7 = '목적지 · ' + (pl7 ? pl7.name + ' (' + pl7.tag + ')' : live7.destLabel);
+      if (dbName.textContent !== nm7) dbName.textContent = nm7;
+      return;
+    }
+    if (state.destId === 'all') return;
     const der = state.derived.find(d => d.p.id === state.destId);
     if (!der) return;
     const rel = angDiff(der.b, state.heading);
@@ -3466,6 +3690,7 @@
       drawAR();
       drawRadar();
       updateDestLive();
+      if (typeof v7Tick === 'function') v7Tick();
     } else {
       state.frameCards = [];
       if (state.source !== 'camera' && !(state.photoUrl && document.body.classList.contains('photo-on'))) {
@@ -3762,6 +3987,7 @@
     renderAdminList();
     syncAdminManualInput();
     startAdminGeo();
+    if (typeof v7AdminInit === 'function') v7AdminInit();
   }
   function closeAdmin(){
     document.body.classList.remove('admin-open');
@@ -3829,6 +4055,1294 @@
   });
 
   /* =========================================================
+     v7 — 야외 보행로 A* 길찾기 · 턴바이트턴 · 실내 체크포인트(QR) · 경로 편집
+     · routeGraph : nodes / edges (위성사진 2026-12-21 · OSM 도로 단순화 기반 1차 추정 보행로)
+     · indoorCheckpoints : 건물 내부 핵심 갈림길 (QR URL ?cp=… 로 실내 위치 확정)
+     · 외부 API 0건 · 100% 브라우저 내장 A* · QR 생성기 자체 내장
+     ※ 보행로 좌표는 위성사진을 보고 추정한 1차 뼈대입니다. 현장 GPS(⚙️ 경로 편집)로 미세 조정하세요.
+     ========================================================= */
+  const V7_VERSION = 'v7';
+  const V7_STORE_KEY = 'kywa-ar-wayfinder-route-v7';
+  const V7_WALK_RADIUS = 12;
+  const V7_ARRIVE_RADIUS = 7;
+
+  const ROUTE_GRAPH = {"version":7,"meta":{"source":"위성사진(2026-12-21)·OSM 도로 단순화 기반 추정 보행로 — 현장 GPS로 미세 조정 권장","updated":"2026-12-27","walkSpeedMpm":75},"nodes":[{"id":"gate_road","name":"정문 입구 갈림길","kind":"junction","lat":36.788432,"lng":127.229973},{"id":"gate_n","name":"제3주차장 남측 갈림길","kind":"junction","lat":36.788535,"lng":127.229085},{"id":"rd_se1","name":"남측 순환로(동)","kind":"junction","lat":36.788829,"lng":127.228001},{"id":"rd_se2","name":"남측 순환로 갈림길","kind":"junction","lat":36.788986,"lng":127.227723},{"id":"rd_es1","name":"동측 도로(남단)","kind":"junction","lat":36.789317,"lng":127.227425},{"id":"rd_es2","name":"동측 도로(천문대 입구)","kind":"junction","lat":36.78956,"lng":127.227305},{"id":"rd_es3","name":"동측 도로(남중)","kind":"junction","lat":36.789732,"lng":127.227272},{"id":"rd_main_se","name":"본관 남동 모퉁이(동측 도로 입구)","kind":"junction","lat":36.791526,"lng":127.227324},{"id":"rd_e1","name":"본관 동측 도로(남)","kind":"junction","lat":36.791568,"lng":127.22766},{"id":"rd_e2","name":"본관 동측 도로(중)","kind":"junction","lat":36.791926,"lng":127.227554},{"id":"rd_park","name":"본관 주차장 입구 갈림길","kind":"junction","lat":36.79222,"lng":127.22727},{"id":"rd_n1","name":"본관 북측 도로(동)","kind":"junction","lat":36.792444,"lng":127.226792},{"id":"rd_n2","name":"본관 북측 도로(중)","kind":"junction","lat":36.792556,"lng":127.226339},{"id":"rd_n3","name":"식당 북측 갈림길","kind":"junction","lat":36.792595,"lng":127.225821},{"id":"rd_nw1","name":"식당 서측 도로","kind":"junction","lat":36.792466,"lng":127.225504},{"id":"rd_nw2","name":"생활관 진입로 갈림길","kind":"junction","lat":36.792264,"lng":127.225389},{"id":"fork_jct","name":"생활관 갈림길","kind":"junction","lat":36.791698,"lng":127.225237},{"id":"rd_w1","name":"종합체육관 서측 도로","kind":"junction","lat":36.791027,"lng":127.225091},{"id":"rd_sw1","name":"남서쪽 도로 갈림길","kind":"junction","lat":36.790831,"lng":127.225207},{"id":"rd_sw2","name":"남서쪽 도로(중)","kind":"junction","lat":36.790749,"lng":127.225375},{"id":"rd_sw3","name":"남서쪽 도로(동)","kind":"junction","lat":36.790711,"lng":127.225598},{"id":"rd_s1","name":"대강당 남측 도로","kind":"junction","lat":36.790743,"lng":127.226462},{"id":"rd_s2","name":"동측 도로 남단","kind":"junction","lat":36.790594,"lng":127.227456},{"id":"rd4_1","name":"천문대 서측 도로","kind":"junction","lat":36.789809,"lng":127.227278},{"id":"rd4_2","name":"민속관 북측 도로","kind":"junction","lat":36.789893,"lng":127.226744},{"id":"rd4_3","name":"민속관·다목적실 갈림길","kind":"junction","lat":36.789751,"lng":127.226067},{"id":"rd4_4","name":"남측 순환로(서중)","kind":"junction","lat":36.789849,"lng":127.225234},{"id":"rd4_5","name":"식기세척장 남측 도로","kind":"junction","lat":36.789757,"lng":127.22459},{"id":"rd4_6","name":"식기세척장 갈림길","kind":"junction","lat":36.789768,"lng":127.224297},{"id":"rd4_7","name":"남측 순환로(서)","kind":"junction","lat":36.789815,"lng":127.224048},{"id":"rd4_8","name":"야영장 남측 도로","kind":"junction","lat":36.789925,"lng":127.223833},{"id":"rd4_9","name":"야영장 갈림길","kind":"junction","lat":36.790191,"lng":127.223493},{"id":"rd4_10","name":"남측 순환로(서남)","kind":"junction","lat":36.790685,"lng":127.222975},{"id":"rd4_11","name":"남측 순환로(서남2)","kind":"junction","lat":36.791021,"lng":127.222533},{"id":"rd4_12","name":"남서 끝 갈림길","kind":"junction","lat":36.791272,"lng":127.222315},{"id":"rd4_13","name":"남서 끝 갈림길(2)","kind":"junction","lat":36.791396,"lng":127.222331},{"id":"rd4_14","name":"생활관 E동 서남 갈림길","kind":"junction","lat":36.791515,"lng":127.222506},{"id":"rd4_15","name":"생활관 E동 서측 갈림길","kind":"junction","lat":36.791484,"lng":127.223214},{"id":"rd12_1","name":"생활관 순환로(북동)","kind":"junction","lat":36.792406,"lng":127.225446},{"id":"rd12_2","name":"야외공연장 북측 갈림길","kind":"junction","lat":36.792552,"lng":127.224893},{"id":"rd12_3","name":"야외공연장 입구 갈림길","kind":"junction","lat":36.79237,"lng":127.224491},{"id":"rd12_4","name":"생활관 D동 서측 갈림길","kind":"junction","lat":36.792354,"lng":127.224409},{"id":"rd12_5","name":"생활관 순환로(북서)","kind":"junction","lat":36.792391,"lng":127.224123},{"id":"rd12_6","name":"매점 서측 갈림길","kind":"junction","lat":36.792187,"lng":127.223715},{"id":"rd12_7","name":"생활관 순환로(서)","kind":"junction","lat":36.791895,"lng":127.223579},{"id":"rd12_8","name":"생활관 순환로(서북)","kind":"junction","lat":36.791689,"lng":127.223321},{"id":"rd12_9","name":"생활관 E동 남서 갈림길","kind":"junction","lat":36.791381,"lng":127.223267},{"id":"rd12_10","name":"생활관 E동 남측","kind":"junction","lat":36.791201,"lng":127.223509},{"id":"rd12_11","name":"생활관 E동 남동 갈림길","kind":"junction","lat":36.790999,"lng":127.223975},{"id":"rd12_12","name":"생활관 C동 남서 갈림길","kind":"junction","lat":36.790898,"lng":127.22449},{"id":"rd6_1","name":"천문대 남측 도로","kind":"junction","lat":36.788441,"lng":127.227556},{"id":"rd6_2","name":"챌린지 방면 도로(북)","kind":"junction","lat":36.788283,"lng":127.227473},{"id":"rd6_3","name":"챌린지 방면 도로(중)","kind":"junction","lat":36.787553,"lng":127.226951},{"id":"rd6_4","name":"챌린지 방면 도로(남)","kind":"junction","lat":36.787049,"lng":127.226919},{"id":"rd5_1","name":"제3주차장 남측 갈림길","kind":"junction","lat":36.788586,"lng":127.228857},{"id":"rd5_2","name":"정문 남측 도로(1)","kind":"junction","lat":36.788202,"lng":127.2294},{"id":"rd5_3","name":"정문 남측 도로(2)","kind":"junction","lat":36.787908,"lng":127.229659},{"id":"rd5_4","name":"직원생활관 입구 갈림길","kind":"junction","lat":36.787497,"lng":127.229428},{"id":"rd5_5","name":"국궁장 입구 갈림길","kind":"junction","lat":36.786952,"lng":127.229287},{"id":"rd7_1","name":"제3주차장 북측","kind":"junction","lat":36.789367,"lng":127.229065},{"id":"rd_p1","name":"정문 주차장 서측","kind":"junction","lat":36.788702,"lng":127.229419},{"id":"rd_p2","name":"정문 주차장 남측","kind":"junction","lat":36.7886,"lng":127.23001},{"id":"rd_p3","name":"정문 주차장 동측","kind":"junction","lat":36.788972,"lng":127.230094},{"id":"rd_p4","name":"정문 주차장 북측","kind":"junction","lat":36.789283,"lng":127.22967},{"id":"p6_1","name":"천문대 산책로(서북)","kind":"path","lat":36.789876,"lng":127.227441},{"id":"p6_2","name":"천문대 산책로(서)","kind":"path","lat":36.789491,"lng":127.227509},{"id":"p6_3","name":"천문대 산책로(남서)","kind":"path","lat":36.789072,"lng":127.227897},{"id":"p6_4","name":"천문대 산책로(남)","kind":"path","lat":36.788969,"lng":127.228093},{"id":"p6_5","name":"인라인스케이트장 남측","kind":"path","lat":36.788927,"lng":127.228303},{"id":"p6_6","name":"인라인스케이트장 남동","kind":"path","lat":36.789044,"lng":127.228618},{"id":"p6_7","name":"인라인스케이트장 동측","kind":"path","lat":36.789555,"lng":127.228712},{"id":"p6_8","name":"인라인스케이트장 북동","kind":"path","lat":36.789661,"lng":127.228633},{"id":"p6_9","name":"천문대 산책로(북)","kind":"path","lat":36.789811,"lng":127.227938},{"id":"p6_10","name":"천문대 산책로(북서)","kind":"path","lat":36.789991,"lng":127.227642},{"id":"pd1","name":"생활관 갈림길 서측","kind":"path","lat":36.791698,"lng":127.22511},{"id":"pd2","name":"생활관 D동 북동 갈림길","kind":"path","lat":36.791727,"lng":127.22497},{"id":"pd3","name":"생활관 D동 북측","kind":"path","lat":36.791734,"lng":127.224928},{"id":"pd4","name":"생활관 D동 남동 모퉁이","kind":"path","lat":36.791368,"lng":127.224856},{"id":"pd6","name":"생활관 D동 서북 갈림길","kind":"path","lat":36.79179,"lng":127.224343},{"id":"pd7","name":"매점 북서 산책로","kind":"path","lat":36.791865,"lng":127.223962},{"id":"pd8","name":"매점 서측 산책로","kind":"path","lat":36.791996,"lng":127.223637},{"id":"pd9","name":"생활관 E동 남측 산책로","kind":"path","lat":36.790953,"lng":127.224165},{"id":"main_front","name":"본관 정문(남측·광장 방면)","kind":"entrance","lat":36.791535,"lng":127.226767,"short":"정문","floor":1,"buildingId":"main","placeId":"main"},{"id":"main_back","name":"본관 후문(북측·식당 방면)","kind":"entrance","lat":36.791983,"lng":127.226767,"short":"후문","floor":1,"buildingId":"main","placeId":"main"},{"id":"main_east","name":"본관 동측 출입구","kind":"entrance","lat":36.791779,"lng":127.227245,"short":"동측 출입구","floor":1,"buildingId":"main","placeId":"main"},{"id":"plaza","name":"본관 앞 광장","kind":"junction","lat":36.791511,"lng":127.226902,"note":"원형 광장 · 현재 위치 프리셋"},{"id":"sikdang_south","name":"식당 남측 출입구(본관 방면)","kind":"entrance","lat":36.791915,"lng":127.22585,"short":"남측 출입구","floor":1,"buildingId":"sikdang","placeId":"sikdang"},{"id":"sikdang_north","name":"식당 북측 출입구(주차장 방면)","kind":"entrance","lat":36.792403,"lng":127.22585,"short":"북측 출입구","floor":1,"buildingId":"sikdang","placeId":"sikdang"},{"id":"art_north","name":"문화예술관 북측 입구(광장)","kind":"entrance","lat":36.791309,"lng":127.226633,"short":"북측 입구","floor":1,"buildingId":"art","placeId":"art"},{"id":"art_south","name":"문화예술관 남측 입구(대강당 방면)","kind":"entrance","lat":36.791091,"lng":127.226633,"short":"남측 입구","floor":1,"buildingId":"art","placeId":"art"},{"id":"daegangdang_north","name":"대강당 북측 출입구(광장 방면)","kind":"entrance","lat":36.791191,"lng":127.226754,"short":"북측 출입구","floor":1,"buildingId":"daegangdang","placeId":"daegangdang"},{"id":"daegangdang_south","name":"대강당 남측 출입구(남측 도로 방면)","kind":"entrance","lat":36.790843,"lng":127.226754,"short":"남측 출입구","floor":1,"buildingId":"daegangdang","placeId":"daegangdang"},{"id":"conference_east","name":"컨퍼런스홀 동측 입구(광장)","kind":"entrance","lat":36.791336,"lng":127.226544,"short":"동측 입구","floor":1,"buildingId":"conference","placeId":"conference"},{"id":"conference_south","name":"컨퍼런스홀 남측 입구(체육관 방면)","kind":"entrance","lat":36.791105,"lng":127.226314,"short":"남측 입구","floor":1,"buildingId":"conference","placeId":"conference"},{"id":"gym_east","name":"종합체육관 동측 입구(광장 방면)","kind":"entrance","lat":36.791209,"lng":127.226045,"short":"동측 입구","floor":1,"buildingId":"gym","placeId":"gym"},{"id":"gym_west","name":"종합체육관 서측 입구(생활관 방면)","kind":"entrance","lat":36.791209,"lng":127.225159,"short":"서측 입구","floor":1,"buildingId":"gym","placeId":"gym"},{"id":"dorm_a_ent","name":"생활관 A동 정문(1층 안내데스크)","kind":"entrance","lat":36.792046,"lng":127.225187,"short":"정문","floor":1,"buildingId":"dorm_a","placeId":"dorm_a"},{"id":"dorm_a_north","name":"생활관 A동 북측 출입구","kind":"entrance","lat":36.791907,"lng":127.224968,"short":"북측 출입구","floor":1,"buildingId":"dorm_a","placeId":"dorm_a"},{"id":"dorm_a_south","name":"생활관 A동 남측 출입구","kind":"entrance","lat":36.792163,"lng":127.224803,"short":"남측 출입구","floor":1,"buildingId":"dorm_a","placeId":"dorm_a"},{"id":"dorm_b_ent","name":"생활관 B동 입구","kind":"entrance","lat":36.792236,"lng":127.224983,"short":"입구","floor":1,"buildingId":"dorm_b","placeId":"dorm_b"},{"id":"dorm_c_ent","name":"생활관 C동 입구(도로 방면)","kind":"entrance","lat":36.79111,"lng":127.225254,"short":"입구","floor":1,"buildingId":"dorm_c","placeId":"dorm_c"},{"id":"dorm_c_sw","name":"생활관 C동 남서 출입구","kind":"entrance","lat":36.790974,"lng":127.22457,"short":"남서 출입구","floor":1,"buildingId":"dorm_c","placeId":"dorm_c"},{"id":"dorm_d_ent","name":"생활관 D동 남측 입구","kind":"entrance","lat":36.791431,"lng":127.224811,"short":"남측 입구","floor":1,"buildingId":"dorm_d","placeId":"dorm_d"},{"id":"dorm_d_west","name":"생활관 D동 서측 입구","kind":"entrance","lat":36.791589,"lng":127.224317,"short":"서측 입구","floor":1,"buildingId":"dorm_d","placeId":"dorm_d"},{"id":"dorm_d_sw","name":"생활관 D동 남서 모퉁이","kind":"junction","lat":36.791417,"lng":127.224329,"buildingId":"dorm_d"},{"id":"dorm_e_south","name":"생활관 E동 남측 입구","kind":"entrance","lat":36.7913,"lng":127.223938,"short":"남측 입구","floor":1,"buildingId":"dorm_e","placeId":"dorm_e"},{"id":"dorm_e_east","name":"생활관 E동 동측 입구","kind":"entrance","lat":36.791477,"lng":127.224244,"short":"동측 입구","floor":1,"buildingId":"dorm_e","placeId":"dorm_e"},{"id":"store_ent","name":"매점 입구","kind":"entrance","lat":36.791897,"lng":127.224273,"short":"입구","floor":1,"buildingId":"store","placeId":"store"},{"id":"intl_ent","name":"국제교류관 입구","kind":"entrance","lat":36.792987,"lng":127.225989,"short":"입구","floor":1,"buildingId":"intl","placeId":"intl"},{"id":"theater_ent","name":"야외공연장 입구","kind":"entrance","lat":36.792561,"lng":127.224446,"short":"입구","buildingId":"theater","placeId":"theater"},{"id":"obs_ent","name":"천문대·도예실 입구","kind":"entrance","lat":36.789535,"lng":127.227772,"short":"입구","buildingId":"observatory","placeId":"observatory"},{"id":"inline_ent","name":"인라인스케이트장 입구","kind":"entrance","lat":36.789345,"lng":127.228614,"short":"입구","buildingId":"inline","placeId":"inline"},{"id":"park3_ent","name":"제3주차장 입구","kind":"entrance","lat":36.789323,"lng":127.229037,"short":"입구","placeId":"park3"},{"id":"park2_ent","name":"정문 주차장(제2주차장)","kind":"entrance","lat":36.788889,"lng":127.229732,"short":"정문 주차장","placeId":"park2","note":"현재 위치 프리셋 · 정문 주차장"},{"id":"ev_ent","name":"전기차 충전소","kind":"entrance","lat":36.788822,"lng":127.23011,"short":"전기차 충전소","placeId":"ev"},{"id":"challenge_ent","name":"챌린지코스 입구","kind":"entrance","lat":36.787256,"lng":127.227363,"short":"입구","placeId":"challenge"},{"id":"gung_ent","name":"국궁장 입구","kind":"entrance","lat":36.786966,"lng":127.228479,"short":"입구","placeId":"gung"},{"id":"staff_ent","name":"직원생활관 입구","kind":"entrance","lat":36.787518,"lng":127.229848,"short":"입구","placeId":"staff"},{"id":"folklore_ent","name":"민속관 입구","kind":"entrance","lat":36.789653,"lng":127.22646,"short":"입구","placeId":"folklore"},{"id":"multi_ent","name":"다목적실 입구","kind":"entrance","lat":36.789355,"lng":127.226129,"short":"입구","placeId":"multi"},{"id":"dishwash_ent","name":"식기세척장 입구","kind":"entrance","lat":36.789988,"lng":127.224227,"short":"입구","placeId":"dishwash"},{"id":"camp_ent","name":"야영장 입구","kind":"entrance","lat":36.790123,"lng":127.223413,"short":"입구","placeId":"camp"},{"id":"main_parking_ent","name":"본관 주차장 입구","kind":"entrance","lat":36.792304,"lng":127.227346,"short":"입구","placeId":"main_parking"},{"id":"main_lobby","name":"본관 1층 로비","kind":"indoor","lat":36.791634,"lng":127.226767,"short":"로비","floor":1,"buildingId":"main","indoorHint":"정문 바로 앞 로비 · 안내데스크","checkpoint":true,"defaultDest":"sikdang"},{"id":"main_corridor","name":"본관 1층 중앙 복도","kind":"indoor","lat":36.791761,"lng":127.226767,"short":"중앙 복도","floor":1,"buildingId":"main","indoorHint":"계단(왼쪽)·엘리베이터(오른쪽)·후문(직진) 갈림길","checkpoint":true,"defaultDest":"sikdang"},{"id":"main_elev","name":"본관 엘리베이터 앞","kind":"indoor","lat":36.791761,"lng":127.226987,"short":"엘리베이터","floor":1,"buildingId":"main","indoorHint":"1층 엘리베이터 홀","checkpoint":true,"defaultDest":"main_201"},{"id":"main_stairs","name":"본관 중앙 계단","kind":"stairs","lat":36.791761,"lng":127.226561,"short":"계단","floor":1,"buildingId":"main","indoorHint":"1↔2층 계단"},{"id":"main_2f_hall","name":"본관 2층 복도(계단·엘리베이터 앞)","kind":"indoor","lat":36.791779,"lng":127.226695,"short":"2층 복도","floor":2,"buildingId":"main","indoorHint":"2층 계단·엘리베이터 홀","checkpoint":true,"defaultDest":"main_201"},{"id":"main_201","name":"본관 2층 201호 앞","kind":"indoor","lat":36.791779,"lng":127.226471,"short":"201호","floor":2,"buildingId":"main","indoorHint":"2층 201호 강의실 앞","checkpoint":true,"defaultDest":"main"},{"id":"sikdang_lobby","name":"식당 1층 로비(남측 입구)","kind":"indoor","lat":36.792001,"lng":127.22585,"short":"로비","floor":1,"buildingId":"sikdang","indoorHint":"남측 입구 로비 · 홀 직진","checkpoint":true,"defaultDest":"main"},{"id":"sikdang_hall","name":"식당 1층 A·B동 홀","kind":"indoor","lat":36.792159,"lng":127.22585,"short":"식당 홀","floor":1,"buildingId":"sikdang","indoorHint":"A·B식당 홀 · 북측 출구 방향","checkpoint":true,"defaultDest":"main"},{"id":"art_lobby","name":"문화예술관 로비","kind":"indoor","lat":36.7912,"lng":127.226633,"short":"로비","floor":1,"buildingId":"art","indoorHint":"북측 입구 로비 · 남측 출구 방향","checkpoint":true,"defaultDest":"daegangdang"},{"id":"daegangdang_lobby","name":"대강당 1층 로비","kind":"indoor","lat":36.791016,"lng":127.226754,"short":"로비","floor":1,"buildingId":"daegangdang","indoorHint":"북측 입구 로비 · 객석·남측 출구 방향"},{"id":"conference_lobby","name":"컨퍼런스홀 로비","kind":"indoor","lat":36.791381,"lng":127.226415,"short":"로비","floor":1,"buildingId":"conference","indoorHint":"동측 입구 로비 · 남측 출구 방향"},{"id":"gym_lobby","name":"종합체육관 로비","kind":"indoor","lat":36.791209,"lng":127.225607,"short":"로비","floor":1,"buildingId":"gym","indoorHint":"동측·서측 입구를 잇는 중앙 로비"},{"id":"dorm_a_desk","name":"생활관 A동 1층 안내데스크","kind":"indoor","lat":36.792046,"lng":127.22499,"short":"안내데스크","floor":1,"buildingId":"dorm_a","indoorHint":"1층 안내데스크·보건실 옆 복도","checkpoint":true,"defaultDest":"sikdang"}],"edges":[{"from":"gate_road","to":"gate_n","kind":"walk","weight":79.9},{"from":"gate_n","to":"rd_se1","kind":"walk","weight":101.9},{"from":"rd_se1","to":"rd_se2","kind":"walk","weight":30.3},{"from":"rd_se2","to":"rd_es1","kind":"walk","weight":45.4},{"from":"rd_es1","to":"rd_es2","kind":"walk","weight":29.1},{"from":"rd_es2","to":"rd_es3","kind":"walk","weight":19.3},{"from":"rd_es3","to":"rd_e1","kind":"walk","weight":207.1},{"from":"rd_e1","to":"rd_e2","kind":"walk","weight":40.9},{"from":"rd_e2","to":"rd_park","kind":"walk","weight":41.3},{"from":"rd_park","to":"rd_n1","kind":"walk","weight":49.3},{"from":"rd_n1","to":"rd_n2","kind":"walk","weight":42.2},{"from":"rd_n2","to":"rd_n3","kind":"walk","weight":46.3},{"from":"rd_n3","to":"rd_nw1","kind":"walk","weight":31.7},{"from":"rd_nw1","to":"rd_nw2","kind":"walk","weight":24.7},{"from":"rd_nw2","to":"fork_jct","kind":"walk","weight":64.4},{"from":"fork_jct","to":"rd_w1","kind":"walk","weight":75.7},{"from":"rd_w1","to":"rd_sw1","kind":"walk","weight":24.1},{"from":"rd_sw1","to":"rd_sw2","kind":"walk","weight":17.5},{"from":"rd_sw2","to":"rd_sw3","kind":"walk","weight":20.3},{"from":"rd_sw3","to":"rd_s1","kind":"walk","weight":77.0},{"from":"rd_s1","to":"rd_s2","kind":"walk","weight":90.1},{"from":"rd_s2","to":"rd4_1","kind":"walk","label":"동측 연결 보행로(추정)","weight":88.7},{"from":"rd4_1","to":"rd4_2","kind":"walk","weight":48.5},{"from":"rd4_2","to":"rd4_3","kind":"walk","weight":62.3},{"from":"rd4_3","to":"rd4_4","kind":"walk","weight":75.0},{"from":"rd4_4","to":"rd4_5","kind":"walk","weight":58.3},{"from":"rd4_5","to":"rd4_6","kind":"walk","weight":26.1},{"from":"rd4_6","to":"rd4_7","kind":"walk","weight":22.8},{"from":"rd4_7","to":"rd4_8","kind":"walk","weight":22.7},{"from":"rd4_8","to":"rd4_9","kind":"walk","weight":42.3},{"from":"rd4_9","to":"rd4_10","kind":"walk","weight":71.7},{"from":"rd4_10","to":"rd4_11","kind":"walk","weight":54.3},{"from":"rd4_11","to":"rd4_12","kind":"walk","weight":34.0},{"from":"rd4_12","to":"rd4_13","kind":"walk","weight":13.9},{"from":"rd4_13","to":"rd4_14","kind":"walk","weight":20.4},{"from":"rd4_14","to":"rd4_15","kind":"walk","weight":63.1},{"from":"rd_es3","to":"rd4_1","kind":"walk","label":"동측 도로 연결(추정)","weight":9.0},{"from":"rd12_1","to":"rd12_2","kind":"walk","weight":51.8},{"from":"rd12_2","to":"rd12_3","kind":"walk","weight":41.1},{"from":"rd12_3","to":"rd12_4","kind":"walk","weight":7.5},{"from":"rd12_4","to":"rd12_5","kind":"walk","weight":25.8},{"from":"rd12_5","to":"rd12_6","kind":"walk","weight":42.8},{"from":"rd12_6","to":"rd12_7","kind":"walk","weight":34.7},{"from":"rd12_7","to":"rd12_8","kind":"walk","weight":32.4},{"from":"rd12_8","to":"rd4_15","kind":"walk","weight":24.7},{"from":"rd12_9","to":"rd12_10","kind":"walk","weight":29.4},{"from":"rd12_10","to":"rd12_11","kind":"walk","weight":47.2},{"from":"rd12_11","to":"rd12_12","kind":"walk","weight":47.2},{"from":"rd4_15","to":"rd12_9","kind":"walk","weight":12.4},{"from":"rd12_1","to":"rd_nw2","kind":"walk","label":"생활관 진입 연결로","weight":16.6},{"from":"rd12_12","to":"rd_w1","kind":"walk","label":"생활관 C동 남서 연결로","weight":55.4},{"from":"rd_se2","to":"rd6_1","kind":"walk","weight":62.4},{"from":"rd6_1","to":"rd6_2","kind":"walk","weight":19.1},{"from":"rd6_2","to":"rd6_3","kind":"walk","weight":93.5},{"from":"rd6_3","to":"rd6_4","kind":"walk","weight":56.1},{"from":"rd5_1","to":"rd5_2","kind":"walk","weight":64.5},{"from":"rd5_2","to":"rd5_3","kind":"walk","weight":40.0},{"from":"rd5_3","to":"rd5_4","kind":"walk","weight":50.1},{"from":"rd5_4","to":"rd5_5","kind":"walk","weight":61.9},{"from":"rd5_1","to":"rd7_1","kind":"walk","weight":88.8},{"from":"rd5_1","to":"gate_n","kind":"walk","weight":21.1},{"from":"rd7_1","to":"park3_ent","kind":"walk","weight":5.5},{"from":"gate_road","to":"rd_p2","kind":"walk","weight":19.0},{"from":"rd_p2","to":"rd_p1","kind":"walk","weight":53.8},{"from":"rd_p1","to":"gate_n","kind":"walk","weight":35.1},{"from":"rd_p2","to":"rd_p3","kind":"walk","weight":42.0},{"from":"rd_p3","to":"rd_p4","kind":"walk","weight":51.2},{"from":"rd_p3","to":"park2_ent","kind":"walk","weight":33.5},{"from":"rd_p4","to":"park2_ent","kind":"walk","weight":44.2},{"from":"rd_p1","to":"park2_ent","kind":"walk","weight":34.8},{"from":"gate_road","to":"park2_ent","kind":"walk","weight":55.2},{"from":"park2_ent","to":"ev_ent","kind":"walk","weight":34.5},{"from":"p6_1","to":"p6_2","kind":"walk","weight":43.2},{"from":"p6_2","to":"p6_3","kind":"walk","weight":58.0},{"from":"p6_3","to":"p6_4","kind":"walk","weight":20.9},{"from":"p6_4","to":"p6_5","kind":"walk","weight":19.3},{"from":"p6_5","to":"p6_6","kind":"walk","weight":30.9},{"from":"p6_6","to":"p6_7","kind":"walk","weight":57.4},{"from":"p6_7","to":"p6_8","kind":"walk","weight":13.7},{"from":"p6_8","to":"p6_9","kind":"walk","weight":64.1},{"from":"p6_9","to":"p6_10","kind":"walk","weight":33.1},{"from":"p6_10","to":"p6_1","kind":"walk","weight":22.0},{"from":"rd_es3","to":"p6_1","kind":"walk","weight":22.0},{"from":"rd_es2","to":"p6_2","kind":"walk","weight":19.7},{"from":"rd_se1","to":"p6_4","kind":"walk","weight":17.6},{"from":"obs_ent","to":"p6_2","kind":"walk","weight":23.9},{"from":"obs_ent","to":"p6_9","kind":"walk","weight":34.1},{"from":"inline_ent","to":"p6_7","kind":"walk","weight":24.9},{"from":"inline_ent","to":"p6_6","kind":"walk","weight":33.5},{"from":"fork_jct","to":"pd1","kind":"walk","weight":11.3},{"from":"pd1","to":"pd2","kind":"walk","weight":12.9},{"from":"pd2","to":"pd3","kind":"walk","weight":3.8},{"from":"pd3","to":"pd4","kind":"walk","weight":41.2},{"from":"pd4","to":"dorm_d_ent","kind":"walk","weight":8.1},{"from":"pd3","to":"dorm_a_north","kind":"walk","weight":19.6},{"from":"pd6","to":"rd12_4","kind":"walk","weight":63.0},{"from":"pd8","to":"pd7","kind":"walk","weight":32.4},{"from":"pd7","to":"pd6","kind":"walk","weight":34.9},{"from":"pd6","to":"pd9","kind":"walk","weight":94.4},{"from":"pd9","to":"rd12_11","kind":"walk","weight":17.7},{"from":"pd8","to":"rd12_7","kind":"walk","weight":12.4},{"from":"store_ent","to":"pd6","kind":"walk","weight":13.4},{"from":"theater_ent","to":"rd12_3","kind":"walk","weight":21.6},{"from":"main_front","to":"plaza","kind":"walk","weight":12.3},{"from":"main_east","to":"rd_e2","kind":"walk","weight":32.0},{"from":"main_east","to":"rd_main_se","kind":"walk","weight":29.0},{"from":"main_front","to":"rd_main_se","kind":"walk","weight":49.6},{"from":"rd_main_se","to":"rd_e1","kind":"walk","weight":30.3},{"from":"main_back","to":"rd_n1","kind":"walk","weight":51.3},{"from":"main_back","to":"sikdang_south","kind":"walk","label":"본관 후문 ↔ 식당 남측 보행로(추정)","weight":82.0},{"from":"sikdang_north","to":"rd_n3","kind":"walk","weight":21.5},{"from":"art_north","to":"plaza","kind":"walk","weight":32.8},{"from":"art_south","to":"daegangdang_north","kind":"walk","weight":15.5},{"from":"daegangdang_south","to":"rd_s1","kind":"walk","weight":28.3},{"from":"conference_east","to":"plaza","kind":"walk","weight":37.3},{"from":"conference_south","to":"gym_east","kind":"walk","weight":26.6},{"from":"gym_west","to":"rd_w1","kind":"walk","weight":21.1},{"from":"dorm_a_ent","to":"rd_nw2","kind":"walk","weight":30.2},{"from":"dorm_b_ent","to":"rd_nw2","kind":"walk","weight":36.3},{"from":"dorm_b_ent","to":"dorm_a_south","kind":"walk","weight":18.0},{"from":"dorm_c_ent","to":"rd_w1","kind":"walk","weight":17.2},{"from":"dorm_c_sw","to":"rd12_12","kind":"walk","weight":11.1},{"from":"dorm_d_west","to":"pd6","kind":"walk","weight":22.5},{"from":"dorm_d_west","to":"dorm_d_sw","kind":"walk","weight":19.2},{"from":"dorm_d_sw","to":"dorm_d_ent","kind":"walk","weight":42.9},{"from":"dorm_e_south","to":"pd9","kind":"walk","weight":43.6},{"from":"dorm_e_east","to":"dorm_d_west","kind":"walk","weight":14.0},{"from":"main_parking_ent","to":"rd_park","kind":"walk","weight":11.5},{"from":"intl_ent","to":"rd_n3","kind":"walk","weight":46.1},{"from":"folklore_ent","to":"rd4_3","kind":"walk","weight":36.7},{"from":"multi_ent","to":"rd4_3","kind":"walk","weight":44.4},{"from":"dishwash_ent","to":"rd4_6","kind":"walk","weight":25.2},{"from":"camp_ent","to":"rd4_9","kind":"walk","weight":10.4},{"from":"staff_ent","to":"rd5_4","kind":"walk","weight":37.5},{"from":"gung_ent","to":"rd5_5","kind":"walk","weight":72.0},{"from":"challenge_ent","to":"rd6_4","kind":"walk","weight":45.8},{"from":"main_front","to":"main_lobby","kind":"indoor_pass","label":"본관 정문 → 1층 로비","weight":11.0},{"from":"main_lobby","to":"main_corridor","kind":"indoor_pass","label":"로비 → 중앙 복도","weight":14.1},{"from":"main_corridor","to":"main_back","kind":"indoor_pass","label":"중앙 복도 → 후문","weight":24.7},{"from":"main_corridor","to":"main_east","kind":"indoor_pass","label":"중앙 복도 → 동측 출입구","weight":42.6},{"from":"main_corridor","to":"main_elev","kind":"indoor_pass","label":"중앙 복도 → 엘리베이터 홀","weight":19.6},{"from":"main_corridor","to":"main_stairs","kind":"walk","label":"중앙 복도 → 중앙 계단","weight":18.3},{"from":"main_stairs","to":"main_2f_hall","kind":"stairs","label":"중앙 계단 (1층↔2층)","weight":12.1},{"from":"main_elev","to":"main_2f_hall","kind":"accessible","label":"엘리베이터 (1층↔2층)","turnHint":"무장애 · 엘리베이터","weight":26.1},{"from":"main_2f_hall","to":"main_201","kind":"indoor_pass","label":"2층 복도 → 201호 앞","weight":19.9},{"from":"sikdang_south","to":"sikdang_lobby","kind":"indoor_pass","label":"식당 남측 출입구 → 로비","weight":9.6},{"from":"sikdang_lobby","to":"sikdang_hall","kind":"indoor_pass","label":"식당 로비 → A·B동 홀","weight":17.6},{"from":"sikdang_hall","to":"sikdang_north","kind":"indoor_pass","label":"식당 홀 → 북측 출입구","weight":27.1},{"from":"art_north","to":"art_lobby","kind":"indoor_pass","label":"문화예술관 북측 입구 → 로비","weight":12.1},{"from":"art_lobby","to":"art_south","kind":"indoor_pass","label":"문화예술관 로비 → 남측 입구","weight":12.1},{"from":"daegangdang_north","to":"daegangdang_lobby","kind":"indoor_pass","label":"대강당 북측 입구 → 로비","weight":19.5},{"from":"daegangdang_lobby","to":"daegangdang_south","kind":"indoor_pass","label":"대강당 로비 → 남측 출구","weight":19.2},{"from":"conference_east","to":"conference_lobby","kind":"indoor_pass","label":"컨퍼런스홀 동측 입구 → 로비","weight":12.5},{"from":"conference_lobby","to":"conference_south","kind":"indoor_pass","label":"컨퍼런스홀 로비 → 남측 입구","weight":32.0},{"from":"gym_east","to":"gym_lobby","kind":"indoor_pass","label":"체육관 동측 입구 → 로비","weight":39.0},{"from":"gym_lobby","to":"gym_west","kind":"indoor_pass","label":"체육관 로비 → 서측 입구","weight":39.9},{"from":"dorm_a_ent","to":"dorm_a_desk","kind":"indoor_pass","label":"A동 정문 → 안내데스크","weight":17.5},{"from":"dorm_a_desk","to":"dorm_a_north","kind":"indoor_pass","label":"안내데스크 → A동 북측 출입구","weight":15.6},{"from":"dorm_a_desk","to":"dorm_a_south","kind":"indoor_pass","label":"안내데스크 → A동 남측 출입구","weight":21.1}]};
+  const INDOOR_CHECKPOINTS = [{"id":"main_lobby","name":"본관 1층 로비","buildingId":"main","floor":1,"lat":36.791634,"lng":127.226767,"nodeId":"main_lobby","instructions":"정문으로 들어와 바로 앞 로비입니다. 안내데스크를 오른쪽에 두고 중앙 복도로 직진한 뒤 후문 쪽으로 나가면 식당 방면입니다.","nextEdges":[{"to":"main_corridor","turn":"직진","hint":"중앙 복도·계단·엘리베이터 방면 14m"},{"to":"main_front","turn":"뒤로","hint":"본관 정문 출구 11m"}],"defaultDest":"sikdang"},{"id":"main_corridor","name":"본관 1층 중앙 복도 갈림길","buildingId":"main","floor":1,"lat":36.791761,"lng":127.226767,"nodeId":"main_corridor","instructions":"복도 중앙 갈림길입니다. 계단은 왼쪽, 엘리베이터는 오른쪽, 후문은 직진, 동측 출입구는 오른쪽 복도 끝입니다.","nextEdges":[{"to":"main_back","turn":"직진","hint":"후문 출구 24m"},{"to":"main_stairs","turn":"좌회전","hint":"중앙 계단 18m"},{"to":"main_elev","turn":"우회전","hint":"엘리베이터 20m"},{"to":"main_east","turn":"우회전","hint":"동측 출입구 43m"},{"to":"main_lobby","turn":"직진","hint":"정문 로비 방면 14m"}],"defaultDest":"sikdang"},{"id":"main_elev","name":"본관 엘리베이터 앞 (1층)","buildingId":"main","floor":1,"lat":36.791761,"lng":127.226987,"nodeId":"main_elev","instructions":"1층 엘리베이터 홀입니다. 2층 강의실은 엘리베이터로 2층에 올라간 뒤 2층 복도 왼쪽 20m입니다.","nextEdges":[{"to":"main_2f_hall","turn":"엘리베이터","hint":"2층 이동 (무장애 · 계단 우회)"},{"to":"main_corridor","turn":"직진","hint":"중앙 복도 20m"}],"defaultDest":"main_201"},{"id":"main_2f_hall","name":"본관 2층 복도(계단·엘리베이터 앞)","buildingId":"main","floor":2,"lat":36.791779,"lng":127.226695,"nodeId":"main_2f_hall","instructions":"2층입니다. 201호 강의실은 복도 왼쪽 20m 앞입니다.","nextEdges":[{"to":"main_201","turn":"좌회전","hint":"201호 강의실 앞 20m"},{"to":"main_stairs","turn":"계단","hint":"1층 계단으로 17m"},{"to":"main_elev","turn":"엘리베이터","hint":"1층으로"}],"defaultDest":"main_201"},{"id":"main_201","name":"본관 2층 201호 앞","buildingId":"main","floor":2,"lat":36.791779,"lng":127.226471,"nodeId":"main_201","instructions":"2층 201호 강의실 앞입니다. 나가려면 계단 또는 엘리베이터로 1층 중앙 복도로 내려가세요.","nextEdges":[{"to":"main_2f_hall","turn":"직진","hint":"2층 복도 20m"}],"defaultDest":"main"},{"id":"sikdang_lobby","name":"식당 1층 로비(남측 입구)","buildingId":"sikdang","floor":1,"lat":36.792001,"lng":127.22585,"nodeId":"sikdang_lobby","instructions":"식당 남측 입구 로비입니다. 식당 홀은 직진, 주차장·국제교류관 방향은 북측 출구입니다.","nextEdges":[{"to":"sikdang_hall","turn":"직진","hint":"A·B동 홀 18m"},{"to":"sikdang_south","turn":"뒤로","hint":"남측 출구(본관 방면) 9m"}],"defaultDest":"main"},{"id":"sikdang_hall","name":"식당 1층 A·B동 홀","buildingId":"sikdang","floor":1,"lat":36.792159,"lng":127.22585,"nodeId":"sikdang_hall","instructions":"A·B식당 홀입니다. 남측 출구는 뒤쪽(본관 방향), 북측 출구는 직진(주차장 방향)입니다.","nextEdges":[{"to":"sikdang_north","turn":"직진","hint":"북측 출구 27m"},{"to":"sikdang_lobby","turn":"뒤로","hint":"남측 로비 18m"}],"defaultDest":"main"},{"id":"art_lobby","name":"문화예술관 로비","buildingId":"art","floor":1,"lat":36.7912,"lng":127.226633,"nodeId":"art_lobby","instructions":"문화예술관 로비입니다. 남측 출구로 나가면 대강당 북측 입구가 15m 앞입니다.","nextEdges":[{"to":"art_south","turn":"직진","hint":"남측 입구(대강당 방면) 12m"},{"to":"art_north","turn":"뒤로","hint":"북측 입구(광장) 12m"}],"defaultDest":"daegangdang"},{"id":"dorm_a_desk","name":"생활관 A동 1층 안내데스크","buildingId":"dorm_a","floor":1,"lat":36.792046,"lng":127.22499,"nodeId":"dorm_a_desk","instructions":"생활관 A동 1층 안내데스크 앞입니다. 북측 출구로 나가면 식당·매점 방향, 정문(동측)으로 나가면 도로 방향입니다.","nextEdges":[{"to":"dorm_a_north","turn":"왼쪽","hint":"북측 출입구 13m"},{"to":"dorm_a_ent","turn":"오른쪽","hint":"A동 정문(도로 방면) 18m"},{"to":"dorm_a_south","turn":"직진","hint":"남측 출입구(B동 방면) 21m"}],"defaultDest":"sikdang"}];
+
+
+  const v7 = {
+    ready: false,
+    graphData: null, nodeById: {}, adj: {},
+    opts: { indoor: true, accessible: false },
+    route: null,
+    dest: null,
+    cpId: null, cpSource: null,
+    simPos: null,
+    guideIdx: 0,
+    lastTick: 0,
+    scanStream: null, scanTimer: null, scanDetector: null,
+    qrSel: null, adminNode: null, adminEdgeFrom: null
+  };
+
+  function v7Clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function v7Node(id){ return v7.nodeById[id] || null; }
+  function v7EdgeByIndex(i){ return v7.graphData.edges[i] || null; }
+  function v7CheckpointById(id){ for (let i = 0; i < INDOOR_CHECKPOINTS.length; i++) if (INDOOR_CHECKPOINTS[i].id === id) return INDOOR_CHECKPOINTS[i]; return null; }
+  function v7Place(id){ return PLACES.find(p => p.id === id) || null; }
+  function v7BuildingName(id){
+    const p = v7Place(id);
+    if (!p) return '';
+    if (id === 'main') return '본관';
+    return p.name;
+  }
+
+  /* ---------- 그래프 로드 · 저장 ---------- */
+  function v7LoadGraph(){
+    try {
+      const raw = localStorage.getItem(V7_STORE_KEY);
+      if (raw) {
+        const g = JSON.parse(raw);
+        if (g && Array.isArray(g.nodes) && Array.isArray(g.edges)) {
+          g.meta = Object.assign({}, ROUTE_GRAPH.meta, g.meta || {});
+          return g;
+        }
+      }
+    } catch (e) { /* noop */ }
+    return v7Clone(ROUTE_GRAPH);
+  }
+  function v7SaveGraph(){ try { localStorage.setItem(V7_STORE_KEY, JSON.stringify(v7.graphData)); } catch (e) { /* noop */ } }
+  function v7BuildIndex(){
+    v7.nodeById = {}; v7.adj = {};
+    v7.graphData.nodes.forEach(n => { v7.nodeById[n.id] = n; v7.adj[n.id] = []; });
+    v7.graphData.edges.forEach((e, i) => {
+      if (!v7.nodeById[e.from] || !v7.nodeById[e.to]) return;
+      v7.adj[e.from].push({ to: e.to, ei: i });
+      v7.adj[e.to].push({ to: e.from, ei: i });
+    });
+  }
+  function v7EdgeWeight(e){
+    if (e.weight != null && isFinite(e.weight) && e.weight > 0) return e.weight;
+    const a = v7Node(e.from), b = v7Node(e.to);
+    if (!a || !b) return 1e9;
+    return Math.max(0.1, haversine(a.lat, a.lng, b.lat, b.lng));
+  }
+  function v7RefreshWeights(){
+    v7.graphData.edges.forEach(e => {
+      const a = v7Node(e.from), b = v7Node(e.to);
+      if (a && b) e.weight = Math.round(haversine(a.lat, a.lng, b.lat, b.lng) * 10) / 10;
+    });
+  }
+
+  /* ---------- A* 최단경로 (외부 API 없음) ---------- */
+  function v7EdgeAllowed(e, opts){
+    if (!opts.indoor && e.kind === 'indoor_pass') return false;
+    if (opts.accessible && e.kind === 'stairs') return false;
+    return true;
+  }
+  function v7EdgeCost(e, opts){
+    let w = v7EdgeWeight(e);
+    if (opts.accessible && e.kind === 'accessible') w *= 0.6;
+    if (opts.accessible && e.kind === 'indoor_pass') w *= 1.05;
+    return w;
+  }
+  function v7HeapPush(h, it){ h.push(it); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p].f <= h[i].f) break; const t = h[p]; h[p] = h[i]; h[i] = t; i = p; } }
+  function v7HeapPop(h){
+    const top = h[0], last = h.pop();
+    if (h.length) {
+      h[0] = last; let i = 0;
+      for (;;) {
+        const l = i * 2 + 1, r = l + 1; let m = i;
+        if (l < h.length && h[l].f < h[m].f) m = l;
+        if (r < h.length && h[r].f < h[m].f) m = r;
+        if (m === i) break;
+        const t = h[m]; h[m] = h[i]; h[i] = t; i = m;
+      }
+    }
+    return top;
+  }
+  function v7Astar(startId, goalId, opts){
+    opts = Object.assign({ indoor: true, accessible: false }, opts || {});
+    if (!v7Node(startId) || !v7Node(goalId)) return null;
+    if (startId === goalId) return { path: [startId], legs: [], dist: 0 };
+    const goal = v7Node(goalId);
+    const h = id => { const n = v7Node(id); return n ? haversine(n.lat, n.lng, goal.lat, goal.lng) * 0.99 : 0; };
+    const heap = [], g = {}, came = {};
+    g[startId] = 0; v7HeapPush(heap, { id: startId, f: h(startId), g: 0 });
+    while (heap.length) {
+      const cur = v7HeapPop(heap);
+      if (cur.g > (g[cur.id] == null ? 1e18 : g[cur.id]) + 1e-9) continue;
+      if (cur.id === goalId) {
+        const path = [goalId];
+        while (path[path.length - 1] !== startId) path.push(came[path[path.length - 1]].from);
+        path.reverse();
+        const legs = [];
+        let dist = 0;
+        for (let i = 1; i < path.length; i++) {
+          const c = came[path[i]]; const e = v7EdgeByIndex(c.ei); const w = v7EdgeCost(e, opts);
+          legs.push({ from: path[i - 1], to: path[i], kind: e.kind, label: e.label || '', w: Math.round(w * 10) / 10, ei: c.ei });
+          dist += w;
+        }
+        return { path: path, legs: legs, dist: dist };
+      }
+      const nb = v7.adj[cur.id] || [];
+      for (let k = 0; k < nb.length; k++) {
+        const e = v7EdgeByIndex(nb[k].ei); if (!e || !v7EdgeAllowed(e, opts)) continue;
+        const ng = cur.g + v7EdgeCost(e, opts);
+        if (ng < (g[nb[k].to] == null ? 1e18 : g[nb[k].to]) - 1e-9) {
+          g[nb[k].to] = ng; came[nb[k].to] = { from: cur.id, ei: nb[k].ei };
+          v7HeapPush(heap, { id: nb[k].to, f: ng + h(nb[k].to), g: ng });
+        }
+      }
+    }
+    return null;
+  }
+  function v7NearestNode(pos){
+    let best = null;
+    v7.graphData.nodes.forEach(n => {
+      const d = haversine(pos.lat, pos.lng, n.lat, n.lng);
+      if (!best || d < best.d) best = { id: n.id, d: d };
+    });
+    return best || { id: null, d: Infinity };
+  }
+
+  /* ---------- 현재 위치 / 목적지 ---------- */
+  function v7CurrentPos(){
+    if (v7.cpId) { const n = v7Node(v7.cpId); if (n) return { lat: n.lat, lng: n.lng, label: n.name, src: 'checkpoint' }; }
+    if (v7.simPos) return { lat: v7.simPos.lat, lng: v7.simPos.lng, label: '시뮬레이션 이동 위치', src: 'sim' };
+    return state.view === 'map' ? getMapPos() : getMyPos();
+  }
+  function v7OriginLabel(r){
+    if (v7.cpId) { const cp = v7CheckpointById(v7.cpId); if (cp) return cp.name; }
+    if (r && r.originLabel) return r.originLabel;
+    const pos = v7CurrentPos();
+    return pos.src === 'gps' ? '현재 위치' : pos.label;
+  }
+  function v7ResolveDestParam(str){
+    if (str == null) return null;
+    const s = String(str).trim(); if (!s) return null;
+    if (PLACES.some(p => p.id === s)) return { type: 'place', id: s };
+    if (v7Node(s)) return { type: 'node', id: s };
+    const cp = v7CheckpointById(s); if (cp) return { type: 'node', id: cp.nodeId || cp.id };
+    if (PLACE_GROUPS && PLACE_GROUPS[s] && PLACE_GROUPS[s].length) return { type: 'place', id: PLACE_GROUPS[s][0] };
+    return null;
+  }
+  function v7DestNodeIds(dest){
+    if (!dest) return [];
+    if (dest.type === 'node') return v7Node(dest.id) ? [dest.id] : [];
+    const own = v7.graphData.nodes.filter(n => n.placeId === dest.id).map(n => n.id);
+    if (own.length) return own;
+    const p = v7Place(dest.id); if (!p) return [];
+    const nn = v7NearestNode({ lat: p.lat, lng: p.lng });
+    return nn.id ? [nn.id] : [];
+  }
+  function v7DestLabel(dest){
+    if (!dest) return '';
+    if (dest.type === 'place') { const p = v7Place(dest.id); return p ? p.name : dest.id; }
+    const n = v7Node(dest.id); return n ? n.name : dest.id;
+  }
+
+  function v7RecomputeRoute(quiet){
+    const prev = v7.route;
+    let dest = v7.dest;
+    if (!dest && v7.cpId) {
+      const cp = v7CheckpointById(v7.cpId);
+      if (cp && cp.defaultDest) dest = v7ResolveDestParam(cp.defaultDest);
+    }
+    if (!dest) { v7.route = null; v7RefreshRouteUI(); return null; }
+    const pos = v7CurrentPos();
+    let startId = null;
+    if (v7.cpId && v7Node(v7.cpId)) startId = v7.cpId;
+    else startId = v7NearestNode(pos).id;
+    if (!startId) { v7.route = null; v7RefreshRouteUI(); return null; }
+    const startNode = v7Node(startId);
+    const goals = v7DestNodeIds(dest);
+    let best = null, fallback = '';
+    const tryGoals = opts => {
+      let b = null;
+      goals.forEach(gid => {
+        const res = v7Astar(startId, gid, opts);
+        if (res && (!b || res.dist < b.dist)) { b = res; b.goalId = gid; }
+      });
+      return b;
+    };
+    best = tryGoals(v7.opts);
+    if (!best && !v7.opts.indoor) {
+      best = tryGoals(Object.assign({}, v7.opts, { indoor: true }));
+      if (best) fallback = '실내 목적지 · 실내 통과 포함';
+    }
+    if (!best && v7.opts.accessible) {
+      best = tryGoals(Object.assign({}, v7.opts, { accessible: false }));
+      if (best) fallback = '계단 우회 불가 · 계단 포함';
+    }
+    if (!best) { v7.route = null; v7RefreshRouteUI(); return null; }
+
+    const path = best.path;
+    const lastN = v7Node(best.goalId);
+    let endLat, endLng, endIsNode = true;
+    if (dest.type === 'place' && lastN && lastN.placeId === dest.id) { endLat = lastN.lat; endLng = lastN.lng; }
+    else if (dest.type === 'node') { endLat = lastN.lat; endLng = lastN.lng; }
+    else { const p = v7Place(dest.id); endLat = p ? p.lat : lastN.lat; endLng = p ? p.lng : lastN.lng; endIsNode = false; }
+
+    const legs = best.legs.slice();
+    if (!endIsNode && path.length) {
+      const wEnd = haversine(lastN.lat, lastN.lng, endLat, endLng);
+      legs.push({ from: best.goalId, to: '__end__', kind: 'walk', label: '목적지 입구', w: Math.round(wEnd * 10) / 10, ei: -1 });
+    }
+    let sumW = 0; legs.forEach(l => { sumW += l.w; });
+    const snapStart = v7.cpId ? 0 : haversine(pos.lat, pos.lng, startNode.lat, startNode.lng);
+    // bends (회전 수): 직선 대비 꺾임
+    let bends = 0;
+    for (let i = 1; i < path.length - 1; i++) {
+      const a = v7Node(path[i - 1]), b = v7Node(path[i]), c = v7Node(path[i + 1]);
+      const d = angDiff(bearingDeg(b.lat, b.lng, c.lat, c.lng), bearingDeg(a.lat, a.lng, b.lat, b.lng));
+      if (Math.abs(d) > 25) bends++;
+    }
+    let indoorLegs = 0, stairsLegs = 0, accessLegs = 0;
+    legs.forEach(l => { if (l.kind === 'indoor_pass') indoorLegs++; else if (l.kind === 'stairs') stairsLegs++; else if (l.kind === 'accessible') accessLegs++; });
+
+    const anchorPos = dest.type === 'place' ? v7Place(dest.id) : null;
+    const straight = anchorPos ? haversine(pos.lat, pos.lng, anchorPos.lat, anchorPos.lng) : haversine(pos.lat, pos.lng, endLat, endLng);
+    const prevPathKey = prev ? (prev.dest.type + ':' + prev.dest.id + '|' + prev.path.join('>')) : '';
+    const newPathKey = dest.type + ':' + dest.id + '|' + path.join('>');
+    const route = {
+      originId: startId, dest: dest, destLabel: v7DestLabel(dest), goalId: best.goalId,
+      path: path, legs: legs,
+      dist: Math.round(best.dist * 10) / 10, total: Math.round((sumW + snapStart) * 10) / 10,
+      snapStart: snapStart, straight: straight,
+      endLat: endLat, endLng: endLng, endIsNode: endIsNode,
+      bends: bends, indoorLegs: indoorLegs, stairsLegs: stairsLegs, accessLegs: accessLegs,
+      fallback: fallback,
+      originLabel: (function(){
+        if (v7.cpId) { const cp = v7CheckpointById(v7.cpId); if (cp) return cp.name; }
+        const p = v7CurrentPos(); return p.src === 'gps' ? '현재 위치' : p.label;
+      })()
+    };
+    v7.route = route;
+    if (prevPathKey !== newPathKey) v7.guideIdx = Math.min(1, path.length - 1);
+    else if (prev) v7.guideIdx = clamp(v7.guideIdx, 0, path.length - 1);
+    else v7.guideIdx = Math.min(1, path.length - 1);
+    // 실내 목적지/체크포인트에서 시작하면 첫 웨이포인트가 반경 안일 때만 자동 전진
+    v7AutoAdvance();
+    v7RefreshRouteUI();
+    if (!quiet) { /* no toast by default */ }
+    return route;
+  }
+
+  function v7RefreshRouteUI(){
+    v7RefreshDestRoute();
+    v7RefreshTurnCard();
+    if (state.map) v7UpdateMapRoute();
+    try { if (typeof v7AdminEdgeList === 'function' && document.body.classList.contains('admin-open')) v7AdminEdgeList(); } catch (e) { /* noop */ }
+  }
+
+  /* ---------- 구간별 안내 (턴바이트턴) ---------- */
+  function v7TurnWord(delta){
+    if (delta > 150 || delta < -150) return { word: '뒤로 돌아', glyph: '🔄' };
+    if (delta > 25) return { word: '우회전', glyph: '↪' };
+    if (delta < -25) return { word: '좌회전', glyph: '↩' };
+    return { word: '직진', glyph: '⬆' };
+  }
+  function v7IndoorChainFrom(gi){
+    const r = v7.route;
+    const start = v7Node(r.path[gi]);
+    const bld = start.buildingId || '';
+    const interior = [];
+    let j = gi, dist = 0, hasStairs = false, hasElev = false;
+    while (j < r.legs.length) {
+      const lg = r.legs[j];
+      const toN = v7Node(lg.to) || v7Node(r.path[j + 1]);
+      if (!toN) break;
+      const knd = lg.kind;
+      const ok = (knd === 'indoor_pass' || knd === 'stairs' || knd === 'accessible' || (knd === 'walk' && toN.kind === 'indoor'));
+      if (!ok) break;
+      if ((toN.buildingId || bld) !== bld) break;
+      dist += lg.w;
+      if (knd === 'stairs') hasStairs = true;
+      if (knd === 'accessible') hasElev = true;
+      if (toN.kind === 'indoor' || toN.kind === 'stairs') interior.push(toN.short || toN.name);
+      j++;
+      if (toN.kind === 'entrance') break;
+      if (j >= r.path.length - 1) break;
+    }
+    return { buildingId: bld, exitIndex: j, exit: v7Node(r.path[j]), interior: interior, dist: dist, hasStairs: hasStairs, hasElev: hasElev };
+  }
+  function v7GuideInfo(){
+    const r = v7.route; if (!r) return null;
+    const pos = v7CurrentPos();
+    const gi = clamp(v7.guideIdx, 0, r.path.length - 1);
+    const isEnd = gi >= r.path.length - 1;
+    const tnode = isEnd ? v7Node(r.path[r.path.length - 1]) : v7Node(r.path[gi]);
+    const tLat = isEnd ? r.endLat : tnode.lat, tLng = isEnd ? r.endLng : tnode.lng;
+    const dist = haversine(pos.lat, pos.lng, tLat, tLng);
+    const bearing = bearingDeg(pos.lat, pos.lng, tLat, tLng);
+    const legIn = gi >= 1 ? r.legs[gi - 1] : null;
+    const legOut = gi < r.legs.length ? r.legs[gi] : null;
+    const nextNode = !isEnd && gi + 1 < r.path.length ? v7Node(r.path[gi + 1]) : null;
+    const prevNode = gi >= 1 ? v7Node(r.path[gi - 1]) : null;
+    const inB = prevNode ? bearingDeg(prevNode.lat, prevNode.lng, tLat, tLng) : bearing;
+
+    let remaining = dist;
+    for (let k = gi; k < r.legs.length; k++) remaining += r.legs[k].w;
+
+    let glyph = '⬆', title = '', sub = '', kind = 'walk';
+    if (isEnd) {
+      const dn = r.destLabel;
+      if (dist <= V7_ARRIVE_RADIUS) {
+        glyph = '📍'; kind = 'arrive';
+        title = '목적지 도착 · ' + dn;
+        sub = '도착했습니다 · 안내를 마칩니다';
+      } else {
+        glyph = '📍'; kind = 'dest';
+        let tw = { word: '직진', glyph: '⬆' };
+        if (nextNode || legOut) {
+          const outP = nextNode || v7Node(legOut.to);
+          if (outP) tw = v7TurnWord(angDiff(bearingDeg(tLat, tLng, outP.lat, outP.lng), inB));
+        }
+        title = Math.round(dist) + 'm 앞 목적지 ' + dn + ' 📍';
+        sub = '마지막 구간 · 앞쪽 ' + tw.word + (legIn && legIn.kind === 'indoor_pass' ? ' · 🏢 실내' : '');
+      }
+    } else if (legIn && legIn.kind === 'stairs') {
+      glyph = '🪜'; kind = 'stairs';
+      title = Math.round(dist) + 'm 앞 계단 이용 구간 🪜';
+      sub = (tnode.short || tnode.name) + ' · ' + (nextNode && nextNode.floor ? nextNode.floor + '층으로 이동' : (tnode.floor ? tnode.floor + '층 이동' : '층 이동'));
+    } else if (legIn && legIn.kind === 'accessible') {
+      glyph = '🛗'; kind = 'accessible';
+      title = Math.round(dist) + 'm 앞 엘리베이터 ♿';
+      sub = (legIn.label || '엘리베이터') + ' · ' + (nextNode && nextNode.floor ? nextNode.floor + '층으로 이동' : '층 이동');
+    } else if (legOut && legOut.kind === 'indoor_pass' && tnode.kind !== 'indoor') {
+      const ch = v7IndoorChainFrom(gi);
+      glyph = '🚪'; kind = 'indoor';
+      const bname = v7BuildingName(ch.buildingId);
+      const entryS = tnode.short || tnode.name;
+      const exS = ch.exit ? (ch.exit.short || ch.exit.name) : '출구';
+      const exitTxt = (/출구|출입구/.test(exS) ? exS : exS + ' 출구');
+      const through = ch.interior.length ? ch.interior[0] + ' 지나 ' : '';
+      title = bname + ' ' + entryS + ' 진입 → ' + through + exitTxt + ' 🚪';
+      let extra = '';
+      if (ch.hasStairs) extra = ' · 🪜 계단';
+      else if (ch.hasElev) extra = ' · 🛗 엘리베이터';
+      sub = Math.round(dist) + 'm 앞 · 실내 통과 ' + Math.round(ch.dist) + 'm' + extra;
+    } else {
+      const hasOut = !!(nextNode || (legOut && legOut.to !== '__end__'));
+      const outP = nextNode || (legOut && legOut.to !== '__end__' ? v7Node(legOut.to) : null);
+      const tw = hasOut && outP ? v7TurnWord(angDiff(bearingDeg(tLat, tLng, outP.lat, outP.lng), inB)) : { word: '직진', glyph: '⬆' };
+      glyph = tw.glyph; kind = tnode.kind === 'indoor' ? 'indoor-walk' : 'walk';
+      title = Math.round(dist) + 'm 앞 ' + tw.word + ' ' + tw.glyph;
+      const nextShort = nextNode ? (nextNode.short || nextNode.name) : (r.destLabel || '목적지');
+      const isExitNext = nextNode && nextNode.kind === 'entrance';
+      if (tnode.kind === 'indoor') sub = tnode.name + ' · 다음 ' + nextShort + (isExitNext ? ' 출구' : '') + ' 방향';
+      else if (tnode.kind === 'entrance') sub = (tnode.short || tnode.name) + ' 지나 ' + nextShort + ' 방향';
+      else sub = (tnode.short || tnode.name) + ' 지나 ' + nextShort + ' 방향';
+      if (legOut && legOut.kind === 'stairs') sub += ' · 다음 🪜 계단';
+      else if (legOut && legOut.kind === 'accessible') sub += ' · 다음 🛗 엘리베이터';
+      else if (legOut && legOut.kind === 'indoor_pass' && tnode.kind === 'indoor') sub += ' · 🏢 실내';
+    }
+    const stepTotal = Math.max(1, r.path.length - 1 + (r.endIsNode ? 0 : 1));
+    const stepNo = Math.min(stepTotal, Math.max(1, gi + (isEnd ? 0 : 0)));
+    return {
+      gi: gi, isEnd: isEnd, isArrived: isEnd && dist <= V7_ARRIVE_RADIUS,
+      bearing: bearing, dist: dist, remaining: Math.max(0, remaining),
+      glyph: glyph, title: title, sub: sub, kind: kind,
+      nodeId: isEnd ? null : tnode.id, stepNo: stepNo, stepTotal: stepTotal,
+      targetName: isEnd ? r.destLabel : (tnode.short || tnode.name)
+    };
+  }
+  function v7GuideBearing(){
+    if (!v7.route) return null;
+    const g = v7GuideInfo(); return g ? g.bearing : null;
+  }
+  function v7RouteLive(){
+    if (!v7.route) return null;
+    const g = v7GuideInfo(); if (!g) return null;
+    return { bearing: g.bearing, remaining: g.remaining, destLabel: v7.route.destLabel, placeId: v7.route.dest.type === 'place' ? v7.route.dest.id : null, arrived: g.isArrived };
+  }
+
+  function v7CurrentFloor(){
+    let n = null;
+    if (v7.cpId) n = v7Node(v7.cpId);
+    else if (v7.route && v7.route.path && v7.route.path.length) n = v7Node(v7.route.path[0]);
+    return (n && n.floor != null) ? n.floor : null;
+  }
+  function v7AutoAdvance(){
+    const r = v7.route; if (!r) return false;
+    const pos = v7CurrentPos();
+    const cf = v7CurrentFloor();   // 현재 층을 알 때(체크포인트·실내 출발) 다른 층 웨이포인트로는 자동 전환하지 않음 (수동 [다음 구간 →]만)
+    let moved = false, guard = 0;
+    while (guard++ < 5) {
+      if (v7.guideIdx >= r.path.length - 1) break;
+      const tn = v7Node(r.path[v7.guideIdx]);
+      if (!tn) break;
+      if (cf != null && tn.floor != null && tn.floor !== cf) break;
+      if (haversine(pos.lat, pos.lng, tn.lat, tn.lng) <= V7_WALK_RADIUS) { v7.guideIdx++; moved = true; } else break;
+    }
+    return moved;
+  }
+
+  function v7Tick(){
+    if (state.view !== 'ar' || state.tab !== 'outdoor') return;
+    const now = performance.now();
+    if (now - v7.lastTick < 180) return;
+    v7.lastTick = now;
+    if (v7.route) {
+      const moved = v7AutoAdvance();
+      if (moved) showToast('다음 구간으로 이동 · ' + (v7GuideInfo() ? v7GuideInfo().title : ''), 1300);
+    }
+    v7RefreshTurnCard();
+  }
+
+  function v7RefreshTurnCard(){
+    const card = $('#turnCard'); if (!card) return;
+    const stepEl = $('#tcStep'), modeEl = $('#tcMode'), glyphEl = $('#tcGlyph'), titleEl = $('#tcTitle'), subEl = $('#tcSub'), remEl = $('#tcRemain'), nextBtn = $('#tcNext');
+    const r = v7.route;
+    const cp = v7.cpId ? v7CheckpointById(v7.cpId) : null;
+    if (cp) { modeEl.textContent = '📍 체크포인트 · ' + cp.name; modeEl.classList.add('cp'); }
+    else { modeEl.textContent = r ? (r.fallback ? r.fallback : (r.indoorLegs ? '🏢 실내 통과 포함' : (r.stairsLegs ? '🪜 계단 포함' : 'A* 보행로'))) : 'A* 보행로'; modeEl.classList.remove('cp'); }
+    if (!r) {
+      card.dataset.step = '0'; card.dataset.steps = '0'; card.dataset.glyph = '🧭'; card.dataset.isdest = '0'; card.dataset.dist = ''; card.dataset.node = ''; card.dataset.remaining = '';
+      stepEl.textContent = '구간 안내 대기'; glyphEl.textContent = '🧭';
+      titleEl.textContent = '목적지를 고르거나 QR을 스캔하세요';
+      subEl.textContent = '보행로를 따라 다음 웨이포인트 방향·거리를 알려줍니다';
+      remEl.textContent = ''; nextBtn.hidden = true; nextBtn.disabled = true;
+      return;
+    }
+    const g = v7GuideInfo(); if (!g) return;
+    card.dataset.step = String(g.stepNo); card.dataset.steps = String(g.stepTotal);
+    card.dataset.glyph = g.glyph; card.dataset.isdest = g.isEnd ? '1' : '0'; card.dataset.arrived = g.isArrived ? '1' : '0';
+    card.dataset.dist = String(Math.round(g.dist)); card.dataset.node = g.nodeId || '';
+    card.dataset.remaining = String(Math.round(g.remaining)); card.dataset.kind = g.kind;
+    card.dataset.routeDest = r.dest.type + ':' + r.dest.id;
+    card.dataset.routeDist = String(Math.round(r.total)); card.dataset.routeBends = String(r.bends);
+    card.dataset.routePath = r.path.join('>');
+    card.dataset.routeIndoor = String(r.indoorLegs); card.dataset.routeStairs = String(r.stairsLegs);
+    stepEl.textContent = '구간 ' + g.stepNo + '/' + g.stepTotal;
+    glyphEl.textContent = g.glyph;
+    titleEl.textContent = g.title;
+    subEl.textContent = g.sub;
+    remEl.textContent = '남은 거리 ' + fmtDist(g.remaining).txt + ' · ' + walkTxt(g.remaining) + ' · ' + (r.originLabel || '') + ' → ' + r.destLabel;
+    nextBtn.hidden = false;
+    nextBtn.disabled = g.isEnd;
+    nextBtn.textContent = g.isEnd ? '마지막 구간' : '다음 구간 →';
+  }
+
+  function v7RouteSummary(r){
+    const parts = [v7OriginLabel(r)];
+    const legs = r.legs;
+    let i = 0;
+    while (i < legs.length) {
+      if (legs[i].kind === 'indoor_pass') {
+        let j = i;
+        const b = (v7Node(legs[i].from) || {}).buildingId || (v7Node(legs[i].to) || {}).buildingId || '';
+        while (j + 1 < legs.length && legs[j + 1].kind === 'indoor_pass' && (((v7Node(legs[j + 1].from) || {}).buildingId || b) === b)) j++;
+        const bname = v7BuildingName(b);
+        let firstShort = '';
+        for (let k = i + 1; k <= j + 1 && k < r.path.length; k++) { const n = v7Node(r.path[k]); if (n && (n.kind === 'indoor')) { firstShort = n.short || n.name; break; } }
+        if (bname) parts.push(bname + (firstShort ? ' ' + firstShort : '') + ' 통과');
+        i = j + 1;
+      } else i++;
+    }
+    parts.push(r.destLabel);
+    if (parts.length > 6) return parts[0] + ' → … → ' + parts[parts.length - 1];
+    return parts.join(' → ');
+  }
+
+  function v7RefreshDestRoute(){
+    const box = $('#dcRoute'); if (!box) return;
+    const id = state.selectedId;
+    const r = v7.route;
+    if (!id || !r || r.dest.type !== 'place' || r.dest.id !== id) { box.hidden = true; box.dataset.dist = ''; return; }
+    box.hidden = false;
+    const badge = $('#dcRouteBadge'), meta = $('#dcRouteMeta'), txt = $('#dcRouteTxt');
+    meta.textContent = '보행로 ' + fmtDist(r.total).txt + ' · ' + walkTxt(r.total) + ' · 직선 ' + fmtDist(r.straight).txt;
+    txt.textContent = v7RouteSummary(r);
+    badge.textContent = r.fallback ? '실내 통과 포함' : (r.indoorLegs ? '🏢 실내 통과 ' + r.indoorLegs + '구간' : (r.stairsLegs ? '🪜 계단 ' + r.stairsLegs + '구간' : (r.accessLegs ? '🛗 엘리베이터' : 'A* 보행로')));
+    badge.classList.toggle('plain', !!r.fallback);
+    box.dataset.dist = String(Math.round(r.total));
+    box.dataset.straight = String(Math.round(r.straight));
+    box.dataset.indoor = String(r.indoorLegs);
+    box.dataset.stairs = String(r.stairsLegs);
+    box.dataset.bends = String(r.bends);
+    box.dataset.path = r.path.join('>');
+    box.dataset.summary = v7RouteSummary(r);
+  }
+
+  /* ---------- 지도 위 A* 보행로 폴리라인 ---------- */
+  function v7UpdateMapRoute(){
+    const svg = $('#mapRouteSvg'); if (!svg) return;
+    const glowG = $('#mapRouteGlowG'), segG = $('#mapRouteSegG'), badges = $('#mapRouteBadges');
+    const r = v7.route;
+    if (!r) { svg.style.display = 'none'; svg.dataset.visible = '0'; if (badges) badges.innerHTML = ''; return; }
+    const pos = v7CurrentPos();
+    const pts = [];
+    const pushLL = (lat, lng, cls, node) => {
+      const q = toPlane(lat, lng); const sc = mapPlaneToScreen(q.x, q.y);
+      pts.push({ x: sc.x, y: sc.y, lat: lat, lng: lng, cls: cls, node: node || null });
+    };
+    pushLL(pos.lat, pos.lng, 'walk', null);
+    for (let i = 0; i < r.path.length; i++) {
+      const n = v7Node(r.path[i]); if (!n) continue;
+      let cls = 'walk';
+      if (i >= 1) { const k = r.legs[i - 1].kind; cls = k === 'indoor_pass' ? 'indoor' : (k === 'stairs' ? 'stairs' : (k === 'accessible' ? 'access' : 'walk')); }
+      pushLL(n.lat, n.lng, cls, n);
+    }
+    if (!r.endIsNode) pushLL(r.endLat, r.endLng, 'walk', null);
+
+    // 그룹화 (연속 같은 class)
+    const groups = [];
+    for (let i = 1; i < pts.length; i++) {
+      const cls = pts[i].cls;
+      const last = groups[groups.length - 1];
+      if (last && last.cls === cls) last.idx.push(i);
+      else groups.push({ cls: cls, idx: [i - 1, i] });
+    }
+    let glow = '', segs = '', bd = '';
+    groups.forEach(gr => {
+      const ps = gr.idx.map(i => pts[i].x.toFixed(1) + ',' + pts[i].y.toFixed(1)).join(' ');
+      glow += '<polyline class="rtGlow" points="' + ps + '"/>';
+      segs += '<polyline class="rt' + (gr.cls === 'access' ? 'Access' : (gr.cls === 'stairs' ? 'Stairs' : (gr.cls === 'indoor' ? 'Indoor' : 'Walk'))) + '" points="' + ps + '"/>';
+      if (gr.cls !== 'walk') {
+        // 중간 지점
+        let tot = 0; const lens = [];
+        for (let k = 1; k < gr.idx.length; k++) { const a = pts[gr.idx[k - 1]], b = pts[gr.idx[k]]; const L = Math.hypot(b.x - a.x, b.y - a.y); lens.push(L); tot += L; }
+        let acc = 0, mx = pts[gr.idx[0]].x, my = pts[gr.idx[0]].y;
+        for (let k = 1; k < gr.idx.length; k++) {
+          const a = pts[gr.idx[k - 1]], b = pts[gr.idx[k]];
+          if (acc + lens[k - 1] >= tot * 0.5) { const t = lens[k - 1] ? (tot * 0.5 - acc) / lens[k - 1] : 0; mx = a.x + (b.x - a.x) * t; my = a.y + (b.y - a.y) * t; break; }
+          acc += lens[k - 1];
+        }
+        const nd = pts[gr.idx[Math.round(gr.idx.length / 2)]].node;
+        const nm = gr.cls === 'indoor' ? ('🏢 ' + (v7BuildingName(nd && nd.buildingId) || '실내') + ' 통과') : (gr.cls === 'stairs' ? '🪜 계단' : '🛗 엘리베이터');
+        if (mx > -40 && mx < 430 && my > 120 && my < 900) bd += '<div class="rtBadge ' + gr.cls + '" style="left:' + mx.toFixed(1) + 'px;top:' + my.toFixed(1) + 'px">' + nm + '</div>';
+      }
+    });
+    glowG.innerHTML = glow; segG.innerHTML = segs; badges.innerHTML = bd;
+    const s0 = pts[0], s1 = pts[pts.length - 1];
+    const startEl = $('#mapRouteStart'), endEl = $('#mapRouteEnd'), arrow = $('#mapRouteArrow');
+    startEl.setAttribute('cx', s0.x.toFixed(1)); startEl.setAttribute('cy', s0.y.toFixed(1));
+    endEl.setAttribute('cx', s1.x.toFixed(1)); endEl.setAttribute('cy', s1.y.toFixed(1));
+    // 화살표 (경로 길이 55% 지점)
+    let totL = 0; const segL = [];
+    for (let i = 1; i < pts.length; i++) { const L = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); segL.push(L); totL += L; }
+    let ax = s0.x, ay = s0.y, ang = 0, acc = 0;
+    for (let i = 1; i < pts.length; i++) {
+      if (acc + segL[i - 1] >= totL * 0.55) {
+        const t = segL[i - 1] ? (totL * 0.55 - acc) / segL[i - 1] : 0;
+        ax = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t; ay = pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t;
+        ang = Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x) * 180 / Math.PI; break;
+      }
+      acc += segL[i - 1];
+    }
+    arrow.setAttribute('transform', 'translate(' + ax.toFixed(1) + ',' + ay.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+    svg.style.display = 'block'; svg.dataset.visible = '1';
+    svg.dataset.distance = String(Math.round(r.total)); svg.dataset.straight = String(Math.round(r.straight));
+    svg.dataset.bends = String(r.bends); svg.dataset.indoor = String(r.indoorLegs); svg.dataset.stairs = String(r.stairsLegs);
+    svg.dataset.points = String(r.path.length); svg.dataset.dest = r.dest.type + ':' + r.dest.id;
+    svg.dataset.origin = v7.cpId ? ('cp:' + v7.cpId) : ('node:' + r.originId);
+    svg.dataset.len = String(Math.round(totL));
+    svg.dataset.indoorSegs = String(groups.filter(gr => gr.cls === 'indoor').length);
+    svg.dataset.summary = v7RouteSummary(r);
+  }
+
+  /* ---------- 목적지 · 옵션 훅 ---------- */
+  function v7SetDestPlace(placeId){
+    if (!placeId) return;
+    v7.dest = { type: 'place', id: placeId };
+    v7RecomputeRoute(true);
+  }
+  function v7SetDestChip(id, realId){
+    if (id === 'all' || !realId || realId === 'all') { v7.dest = null; v7RecomputeRoute(true); return; }
+    v7.dest = { type: 'place', id: realId };
+    v7RecomputeRoute(true);
+  }
+  function v7ClearDest(){ v7.dest = null; v7RecomputeRoute(true); }
+  function v7OnDerived(){ if (v7.ready) v7RecomputeRoute(true); }
+  function v7OnViewAR(){ v7RefreshTurnCard(); }
+  function v7OnEnterAR(){ v7RefreshTurnCard(); if (v7.route && !state.sensorLive) { const gb = v7GuideBearing(); if (gb != null) animateHeadingTo(gb, 420); } }
+  function v7SyncOptUI(){
+    const set = (sel, on, txt) => { const el = $(sel); if (!el) return; el.classList.toggle('on', on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); el.textContent = txt; };
+    set('#optIndoor', v7.opts.indoor, v7.opts.indoor ? '🏢 실내 통과 포함' : '🏢 실내 통과 우회');
+    set('#tcIndoor', v7.opts.indoor, v7.opts.indoor ? '🏢 실내 통과 포함' : '🏢 실내 통과 우회');
+    set('#optAccessible', v7.opts.accessible, v7.opts.accessible ? '♿ 계단 우회 켜짐' : '♿ 계단 우회');
+    set('#tcAccess', v7.opts.accessible, v7.opts.accessible ? '♿ 계단 우회 켜짐' : '♿ 계단 우회');
+  }
+  function v7SetOption(key, val){
+    v7.opts[key] = !!val;
+    v7SyncOptUI();
+    v7RecomputeRoute(true);
+    if (state.view === 'map') updateOverlay();
+    showToast((key === 'indoor' ? (v7.opts.indoor ? '실내 통과를 포함합니다' : '실내 통과 없이 우회 경로로 안내합니다') : (v7.opts.accessible ? '무장애 · 계단 우회 경로로 안내합니다' : '계단 포함 기본 경로로 안내합니다')), 1500);
+  }
+  function v7MapLocOverride(){
+    if (!v7.cpId) return false;
+    const cp = v7CheckpointById(v7.cpId);
+    mapLocText.textContent = '실내 체크포인트 · ' + (cp ? cp.name : v7.cpId);
+    mapLocChip.classList.remove('sim');
+    mapLocChip.classList.add('cp');
+    return true;
+  }
+  function v7ClearCheckpoint(silent){
+    v7.simPos = null;
+    if (!v7.cpId) return;
+    v7.cpId = null; v7.cpSource = null;
+    mapLocChip.classList.remove('cp');
+    if (!silent) showToast('체크포인트 위치를 해제했습니다', 1400);
+    v7RecomputeRoute(true);
+    updateMapLocUI(); if (state.map) updateOverlay();
+    if (state.selectedId) renderDestCard();
+    if (state.view === 'ar' && state.source !== 'camera') setBanner('sim', '시뮬레이션 체험 모드 · 드래그로 둘러보세요');
+  }
+
+  /* ---------- 실내 체크포인트 (QR · 수동 선택) ---------- */
+  function v7ApplyCheckpoint(cpId, opts){
+    opts = opts || {};
+    const cp = v7CheckpointById(cpId); if (!cp) return false;
+    v7.cpId = cp.id; v7.cpSource = opts.source || 'manual';
+    let d = null;
+    if (opts.dest) d = v7ResolveDestParam(opts.dest);
+    if (!d && cp.defaultDest) d = v7ResolveDestParam(cp.defaultDest);
+    v7.dest = d || null;
+    if (v7.dest && v7.dest.type === 'place') setDestDirect(v7.dest.id);
+    else {
+      state.destId = 'all'; state.destChip = 'all';
+      chipEls.forEach(c => { c.classList.remove('on'); c.setAttribute('aria-pressed', 'false'); });
+      if (v7.dest) destBanner.classList.add('show'); else destBanner.classList.remove('show');
+    }
+    if (state.view !== 'ar') {
+      if (state.camStream) stopCamera(true);
+      state.startSeq++; stopCamera(true);
+      if (state.tab !== 'outdoor') setTab('outdoor');
+      setView('ar');
+      const gb = v7GuideBearing();
+      if (gb != null) state.heading = norm360(gb);
+    }
+    v7RecomputeRoute(true);
+    if (state.source === 'camera') updateCamBanner();
+    else setBanner('cp', '실내 체크포인트 · ' + cp.name + (v7.cpSource === 'qr' ? ' (QR 인식)' : (v7.cpSource === 'url' ? ' (QR 링크)' : ' (직접 선택)')));
+    updateMapLocUI();
+    if (state.map) updateOverlay();
+    if (state.selectedId) renderDestCard();
+    v7RefreshTurnCard();
+    showToast('📍 실내 위치 확정 · ' + cp.name, 1900);
+    return true;
+  }
+
+  function v7ParseCpFromText(text){
+    if (!text) return null;
+    const s = String(text).trim();
+    try {
+      const u = new URL(s, location.href);
+      const cp = u.searchParams.get('cp');
+      if (cp && v7CheckpointById(cp)) return { cp: cp, dest: u.searchParams.get('dest') || null };
+    } catch (e) { /* noop */ }
+    const m = s.match(/(?:^|[?&])cp=([A-Za-z0-9_\-]+)/);
+    if (m && v7CheckpointById(m[1])) return { cp: m[1], dest: null };
+    if (v7CheckpointById(s)) return { cp: s, dest: null };
+    return null;
+  }
+  function v7QrUrl(cpId, destId){
+    let base = location.origin + location.pathname;
+    if (location.protocol === 'file:') base = location.href.split('?')[0].split('#')[0];
+    return base + '?cp=' + encodeURIComponent(cpId) + (destId ? '&dest=' + encodeURIComponent(destId) : '');
+  }
+  function v7BuildCpList(){
+    const list = $('#cpList'); if (!list) return;
+    list.innerHTML = '';
+    INDOOR_CHECKPOINTS.forEach(cp => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cpBtn'; b.dataset.cp = cp.id;
+      b.innerHTML = '<span><b></b><small></small></span><span class="cpGo">위치 확정</span>';
+      b.querySelector('b').textContent = cp.name + ' · ' + cp.floor + '층';
+      b.querySelector('small').textContent = cp.instructions;
+      b.addEventListener('click', () => { v7CloseQrSheet(); v7ApplyCheckpoint(cp.id, { source: 'manual' }); });
+      list.appendChild(b);
+    });
+  }
+  function v7OpenQrSheet(){
+    document.body.classList.add('qr-open');
+    v7BuildCpList();
+    const msg = $('#qrScanMsg');
+    if (msg) msg.textContent = 'QR을 카메라에 비추거나, 아래 체크포인트를 직접 고르세요';
+  }
+  function v7CloseQrSheet(){
+    document.body.classList.remove('qr-open');
+    v7StopQrScan();
+  }
+  function v7StopQrScan(){
+    if (v7.scanTimer) { clearTimeout(v7.scanTimer); v7.scanTimer = null; }
+    if (v7.scanStream) { try { v7.scanStream.getTracks().forEach(t => t.stop()); } catch (e) { /* noop */ } v7.scanStream = null; }
+    const v = $('#qrVideo'); if (v) { try { v.srcObject = null; } catch (e) { /* noop */ } }
+  }
+  let qrScanBusy = false;
+  async function v7StartQrScan(){
+    const msg = $('#qrScanMsg');
+    if (qrScanBusy) return;
+    if (!('BarcodeDetector' in window)) {
+      if (msg) msg.textContent = '이 브라우저는 카메라 QR 인식(BarcodeDetector)을 지원하지 않아요 · 아래 체크포인트를 골라 주세요';
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (msg) msg.textContent = '카메라를 사용할 수 없어요 · 아래 체크포인트를 골라 주세요';
+      return;
+    }
+    qrScanBusy = true;
+    try {
+      let det = v7.scanDetector;
+      if (!det) { det = new window.BarcodeDetector({ formats: ['qr_code'] }); v7.scanDetector = det; }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      v7.scanStream = stream;
+      const v = $('#qrVideo'); v.srcObject = stream; try { await v.play(); } catch (e) { /* noop */ }
+      if (msg) msg.textContent = 'QR 비추는 중…';
+      const tick = async () => {
+        if (!v7.scanStream) { qrScanBusy = false; return; }
+        try {
+          const codes = await det.detect(v);
+          for (let i = 0; i < (codes || []).length; i++) {
+            const raw = codes[i].rawValue || codes[i].rawText || '';
+            const parsed = v7ParseCpFromText(raw);
+            if (parsed) {
+              v7StopQrScan(); qrScanBusy = false; v7CloseQrSheet();
+              v7ApplyCheckpoint(parsed.cp, { source: 'qr', dest: parsed.dest });
+              return;
+            }
+          }
+        } catch (e) { /* noop */ }
+        v7.scanTimer = setTimeout(tick, 350);
+      };
+      tick();
+    } catch (err) {
+      qrScanBusy = false;
+      if (msg) msg.textContent = '카메라를 켤 수 없어요(' + camFailReason(err) + ') · 아래 체크포인트를 골라 주세요';
+    }
+  }
+
+  /* ---------- QR 코드 생성기 (자체 내장 · 외부 API 0건) ----------
+     byte 모드 · 오류정정 M · 버전 1~9 자동 · 마스크 0~7 페널티 최소 선택 (Nayuki QR Code generator 알고리즘 기준 구현) */
+  const v7QR = (function(){
+    const ECC_M = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22];
+    const BLK_M = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5];
+    function rawModules(ver){
+      let r = (16 * ver + 128) * ver + 64;
+      if (ver >= 2) { const na = Math.floor(ver / 7) + 2; r -= (25 * na - 10) * na - 55; if (ver >= 7) r -= 36; }
+      return r;
+    }
+    function numDataCW(ver){ return Math.floor(rawModules(ver) / 8) - ECC_M[ver] * BLK_M[ver]; }
+    function alignPos(ver){
+      if (ver === 1) return [];
+      const na = Math.floor(ver / 7) + 2;
+      const step = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2;
+      const res = [6];
+      for (let pos = ver * 4 + 10; res.length < na; pos -= step) res.splice(1, 0, pos);
+      return res;
+    }
+    function gfMul(x, y){
+      let z = 0;
+      for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; }
+      return z & 0xFF;
+    }
+    function rsDivisor(deg){
+      const res = new Array(deg).fill(0); res[deg - 1] = 1; let root = 1;
+      for (let i = 0; i < deg; i++) {
+        for (let j = 0; j < deg; j++) { res[j] = gfMul(res[j], root); if (j + 1 < deg) res[j] ^= res[j + 1]; }
+        root = gfMul(root, 0x02);
+      }
+      return res;
+    }
+    function rsRemainder(data, div){
+      const res = new Array(div.length).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = (data[i] ^ res[0]) & 0xFF;
+        for (let k = 0; k < res.length - 1; k++) res[k] = res[k + 1];
+        res[res.length - 1] = 0;
+        for (let k = 0; k < res.length; k++) res[k] ^= gfMul(div[k], factor);
+      }
+      return res;
+    }
+    function utf8Bytes(s){
+      const out = [];
+      const enc = (typeof TextEncoder !== 'undefined') ? new TextEncoder().encode(s) : null;
+      if (enc) return Array.from(enc);
+      for (let i = 0; i < s.length; i++) {
+        let c = s.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) { out.push(0xC0 | (c >> 6), 0x80 | (c & 63)); }
+        else { out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      }
+      return out;
+    }
+    function encode(text){
+      const bytes = utf8Bytes(String(text));
+      let ver = 0;
+      for (let v = 1; v <= 9; v++) { if (4 + 8 + bytes.length * 8 <= numDataCW(v) * 8) { ver = v; break; } }
+      if (!ver) throw new Error('QR 데이터가 너무 깁니다 (최대 182바이트)');
+      const bits = [];
+      const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+      push(4, 4); push(bytes.length, 8);
+      bytes.forEach(b => push(b, 8));
+      const cap = numDataCW(ver) * 8;
+      for (let i = 0; i < 4 && bits.length < cap; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const data = [];
+      for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; data.push(b); }
+      for (let pad = 0xEC; data.length < numDataCW(ver); pad ^= 0xEC ^ 0x11) data.push(pad);
+      // ECC + 인터리브
+      const numBlocks = BLK_M[ver], eccLen = ECC_M[ver];
+      const rawCW = Math.floor(rawModules(ver) / 8);
+      const shortLen = Math.floor(rawCW / numBlocks);
+      const numShort = numBlocks - rawCW % numBlocks;
+      const div = rsDivisor(eccLen);
+      const blocks = []; let k = 0;
+      for (let i = 0; i < numBlocks; i++) {
+        const datLen = shortLen - eccLen + (i < numShort ? 0 : 1);
+        const dat = data.slice(k, k + datLen); k += datLen;
+        const ecc = rsRemainder(dat, div);
+        const blk = new Array(shortLen + 1).fill(0);
+        for (let q = 0; q < dat.length; q++) blk[q] = dat[q];
+        for (let q = 0; q < eccLen; q++) blk[blk.length - eccLen + q] = ecc[q];
+        blocks.push(blk);
+      }
+      const cw = [];
+      for (let i = 0; i <= shortLen; i++) {
+        for (let j = 0; j < numBlocks; j++) {
+          if (i === shortLen - eccLen && j < numShort) continue;   // 짧은 블록의 패딩 바이트 건너뜀
+          cw.push(blocks[j][i]);
+        }
+      }
+      const size = ver * 4 + 17;
+      const mod = []; const isFn = [];
+      for (let y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); isFn.push(new Array(size).fill(false)); }
+      const setFn = (x, y, dark) => { if (x < 0 || x >= size || y < 0 || y >= size) return; mod[y][x] = !!dark; isFn[y][x] = true; };
+      for (let i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+      const finder = (x, y) => {
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+          const dist = Math.max(Math.abs(dx), Math.abs(dy));
+          setFn(x + dx, y + dy, dist !== 2 && dist !== 4);
+        }
+      };
+      finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+      const apos = alignPos(ver);
+      for (let i = 0; i < apos.length; i++) for (let j = 0; j < apos.length; j++) {
+        if ((i === 0 && j === 0) || (i === 0 && j === apos.length - 1) || (i === apos.length - 1 && j === 0)) continue;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFn(apos[i] + dx, apos[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+      // 버전 정보 (v7+)
+      if (ver >= 7) {
+        let rem = ver;
+        for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+        const vb = (ver << 12) | rem;
+        for (let i = 0; i < 18; i++) {
+          const bit = (vb >>> i) & 1;
+          const a = size - 11 + i % 3, b = Math.floor(i / 3);
+          setFn(a, b, bit); setFn(b, a, bit);
+        }
+      }
+      const maskFn = (m, x, y) => {
+        switch (m) {
+          case 0: return (x + y) % 2 === 0;
+          case 1: return y % 2 === 0;
+          case 2: return x % 3 === 0;
+          case 3: return (x + y) % 3 === 0;
+          case 4: return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+          case 5: return (x * y) % 2 + (x * y) % 3 === 0;
+          case 6: return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+          default: return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+        }
+      };
+      const formatBitsOf = (m) => {
+        let rem = m; // ECC M: format bits 상위 2비트 = 00
+        for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+        const fb = ((m << 10) | rem) ^ 0x5412;
+        const gb = i => ((fb >>> i) & 1) === 1;
+        const out = [];
+        for (let i = 0; i <= 5; i++) out.push([8, i, gb(i)]);
+        out.push([8, 7, gb(6)]); out.push([8, 8, gb(7)]); out.push([7, 8, gb(8)]);
+        for (let i = 9; i < 15; i++) out.push([14 - i, 8, gb(i)]);
+        for (let i = 0; i < 8; i++) out.push([size - 1 - i, 8, gb(i)]);
+        for (let i = 8; i < 15; i++) out.push([8, size - 15 + i, gb(i)]);
+        out.push([8, size - 8, true]);
+        return out;
+      };
+      // 데이터 배치 전: 형식 정보 자리를 함수 모듈로 표시(임시 값은 마스크 0)
+      formatBitsOf(0).forEach(t => setFn(t[0], t[1], t[2]));
+      // 데이터 배치 (지그재그)
+      let bi = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vert : vert;
+            if (!isFn[y][x] && bi < cw.length * 8) {
+              mod[y][x] = ((cw[bi >>> 3] >>> (7 - (bi & 7))) & 1) === 1;
+              bi++;
+            }
+          }
+        }
+      }
+      const buildMasked = (m) => {
+        const out = [];
+        for (let y = 0; y < size; y++) { const row = new Array(size); for (let x = 0; x < size; x++) row[x] = isFn[y][x] ? mod[y][x] : (mod[y][x] !== maskFn(m, x, y)); out.push(row); }
+        formatBitsOf(m).forEach(t => { out[t[1]][t[0]] = t[2]; });
+        return out;
+      };
+      const penalty = (mm) => {
+        let res = 0;
+        const addHist = (run, hist) => { if (hist[0] === 0) run += size; for (let i = hist.length - 1; i >= 1; i--) hist[i] = hist[i - 1]; hist[0] = run; };
+        const countPat = (hist) => {
+          const n = hist[1];
+          const core = n > 0 && hist[2] === n && hist[3] === n * 3 && hist[4] === n && hist[5] === n;
+          return (core && hist[0] >= n * 4 && hist[6] >= n ? 1 : 0) + (core && hist[6] >= n * 4 && hist[0] >= n ? 1 : 0);
+        };
+        const term = (color, run, hist) => { if (color) { addHist(run, hist); run = 0; } run += size; addHist(run, hist); return countPat(hist); };
+        for (let y = 0; y < size; y++) {
+          let runColor = false, runX = 0; const hist = new Array(7).fill(0);
+          for (let x = 0; x < size; x++) {
+            if (mm[y][x] === runColor) { runX++; if (runX === 5) res += 3; else if (runX > 5) res++; }
+            else { addHist(runX, hist); if (!runColor) res += countPat(hist) * 40; runColor = mm[y][x]; runX = 1; }
+          }
+          res += term(runColor, runX, hist) * 40;
+        }
+        for (let x = 0; x < size; x++) {
+          let runColor = false, runY = 0; const hist = new Array(7).fill(0);
+          for (let y = 0; y < size; y++) {
+            if (mm[y][x] === runColor) { runY++; if (runY === 5) res += 3; else if (runY > 5) res++; }
+            else { addHist(runY, hist); if (!runColor) res += countPat(hist) * 40; runColor = mm[y][x]; runY = 1; }
+          }
+          res += term(runColor, runY, hist) * 40;
+        }
+        for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++) {
+          const c = mm[y][x]; if (c === mm[y][x + 1] && c === mm[y + 1][x] && c === mm[y + 1][x + 1]) res += 3;
+        }
+        let dark = 0; for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (mm[y][x]) dark++;
+        const total = size * size;
+        const k = Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1;
+        res += Math.max(0, k) * 10;
+        return res;
+      };
+      let bestMask = 0, bestScore = Infinity, bestMat = null;
+      for (let m = 0; m < 8; m++) {
+        const mm = buildMasked(m);
+        const sc = penalty(mm);
+        if (sc < bestScore) { bestScore = sc; bestMask = m; bestMat = mm; }
+      }
+      return { size: size, modules: bestMat, version: ver, mask: bestMask, cw: cw.slice() };
+    }
+    function draw(canvas, text){
+      const qr = encode(text);
+      const quiet = 4, n = qr.size + quiet * 2;
+      const px = Math.max(2, Math.floor((canvas.width || 220) / n));
+      const dim = n * px;
+      if (canvas.width !== dim) canvas.width = dim;
+      if (canvas.height !== dim) canvas.height = dim;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = '#04101a';
+      for (let y = 0; y < qr.size; y++) for (let x = 0; x < qr.size; x++) if (qr.modules[y][x]) ctx.fillRect((x + quiet) * px, (y + quiet) * px, px, px);
+      return qr;
+    }
+    return { encode: encode, draw: draw };
+  })();
+
+  /* ---------- v7 초기화 (DOM 이벤트) ---------- */
+  function v7InitDom(){
+    const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
+    on('#optIndoor', 'click', () => v7SetOption('indoor', !v7.opts.indoor));
+    on('#optAccessible', 'click', () => v7SetOption('accessible', !v7.opts.accessible));
+    on('#tcIndoor', 'click', () => v7SetOption('indoor', !v7.opts.indoor));
+    on('#tcAccess', 'click', () => v7SetOption('accessible', !v7.opts.accessible));
+    on('#tcNext', 'click', () => {
+      if (!v7.route) return;
+      const r = v7.route;
+      if (v7.guideIdx < r.path.length - 1) {
+        v7.guideIdx++;
+        v7AutoAdvance();
+        v7RefreshTurnCard();
+        if (v7GuideInfo()) showToast('다음 구간 · ' + v7GuideInfo().title, 1400);
+      } else showToast('마지막 구간입니다', 1200);
+      v7.lastTick = performance.now();
+    });
+    on('#tcQr', 'click', v7OpenQrSheet);
+    on('#qrClose', 'click', v7CloseQrSheet);
+    on('#qrBackdrop', 'click', v7CloseQrSheet);
+    on('#qrRetryBtn', 'click', v7StartQrScan);
+    on('#qrSheet', 'click', e => { if (e.target === $('#qrSheet')) v7CloseQrSheet(); });
+    // 체크포인트 기본 UI
+    v7SyncOptUI();
+    v7BuildCpList();
+    v7RefreshTurnCard();
+    // 관리자 경로 편집·QR 이벤트
+    on('#rvNodeSel', 'change', () => v7AdminLoadNode($('#rvNodeSel').value));
+    on('#rvSaveNode', 'click', v7AdminSaveNode);
+    on('#rvGpsNode', 'click', v7AdminGpsNode);
+    on('#rvAddNode', 'click', v7AdminAddNode);
+    on('#rvDelNode', 'click', v7AdminDelNode);
+    on('#rvAddEdge', 'click', v7AdminAddEdge);
+    on('#rvExport', 'click', v7AdminExport);
+    on('#rvImportFile', 'change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { v7AdminImport(String(rd.result)); e.target.value = ''; }; rd.readAsText(f); });
+    on('#rvReset', 'click', v7AdminReset);
+    on('#cpQrSel', 'change', () => v7RenderQrForCp($('#cpQrSel').value));
+    on('#cpQrCopy', 'click', v7CopyQrLink);
+    on('#cpQrDownload', 'click', v7DownloadQr);
+  }
+
+  /* ---------- v7 관리자: 경로 그래프 편집 · JSON · 체크포인트 QR ---------- */
+  function v7AdminStatus(text, warn){
+    const el = $('#rvStatus'); if (!el) return;
+    el.textContent = text || ''; el.classList.toggle('warn', !!warn);
+  }
+  function v7AdminInit(){
+    const sel = $('#rvNodeSel'); if (!sel) return;
+    const cur = sel.value || v7.adminNode || 'main_front';
+    sel.innerHTML = '';
+    v7.graphData.nodes.forEach(n => {
+      const o = document.createElement('option'); o.value = n.id;
+      o.textContent = n.name + ' · ' + n.kind + (n.buildingId ? ' · ' + n.buildingId : '');
+      sel.appendChild(o);
+    });
+    sel.value = v7Node(cur) ? cur : (v7.graphData.nodes[0] ? v7.graphData.nodes[0].id : '');
+    const toSel = $('#rvEdgeTo');
+    if (toSel) {
+      toSel.innerHTML = '';
+      v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name; toSel.appendChild(o); });
+    }
+    const cpSel = $('#cpQrSel');
+    if (cpSel && !cpSel.options.length) {
+      INDOOR_CHECKPOINTS.forEach(cp => { const o = document.createElement('option'); o.value = cp.id; o.textContent = cp.name + ' · ' + cp.floor + '층'; cpSel.appendChild(o); });
+    }
+    if (cpSel && !v7.qrSel) v7.qrSel = cpSel.value || INDOOR_CHECKPOINTS[0].id;
+    const plSel = $('#rvPlaceSel');
+    if (plSel && !plSel.options.length) {
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '(없음)'; plSel.appendChild(o0);
+      PLACES.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; plSel.appendChild(o); });
+    }
+    v7AdminLoadNode(sel.value);
+    if (cpSel) v7RenderQrForCp(cpSel.value || INDOOR_CHECKPOINTS[0].id);
+    v7AdminStatus('보행로 ' + v7.graphData.nodes.length + '개 노드 · ' + v7.graphData.edges.length + '개 엣지 (1차 추정 · 현장 보정 권장)', false);
+  }
+  function v7AdminRefresh(){
+    if (!document.body.classList.contains('admin-open')) return;
+    const sel = $('#rvNodeSel'); if (!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = '';
+    v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name + ' · ' + n.kind + (n.buildingId ? ' · ' + n.buildingId : ''); sel.appendChild(o); });
+    sel.value = v7Node(cur) ? cur : (v7.graphData.nodes[0] ? v7.graphData.nodes[0].id : '');
+    const toSel = $('#rvEdgeTo');
+    if (toSel) { const t = toSel.value; toSel.innerHTML = ''; v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name; toSel.appendChild(o); }); if (v7Node(t)) toSel.value = t; }
+    v7AdminLoadNode(sel.value);
+  }
+  function v7AdminLoadNode(id){
+    const n = v7Node(id); if (!n) return;
+    v7.adminNode = id;
+    const set = (sel, v) => { const el = $(sel); if (el) el.value = v == null ? '' : v; };
+    set('#rvName', n.name); set('#rvKind', n.kind); set('#rvFloor', n.floor == null ? '' : n.floor);
+    set('#rvBuild', n.buildingId || ''); set('#rvShort', n.short || ''); set('#rvPlaceSel', n.placeId || '');
+    set('#rvLatLng', n.lat.toFixed(6) + ', ' + n.lng.toFixed(6));
+    set('#rvHint', n.indoorHint || '');
+    v7AdminEdgeList();
+    v7AdminStatus('선택한 노드: ' + n.name + ' (' + n.id + ')', false);
+  }
+  function v7AdminEdgeList(){
+    const list = $('#rvEdgeList'); if (!list) return;
+    list.innerHTML = '';
+    const id = v7.adminNode; if (!id) return;
+    (v7.adj[id] || []).forEach(ref => {
+      const e = v7EdgeByIndex(ref.ei); if (!e) return;
+      const other = v7Node(ref.to);
+      const row = document.createElement('div'); row.className = 'rvEdge'; row.dataset.edge = e.from + '|' + e.to;
+      const sp = document.createElement('span');
+      sp.textContent = (other ? other.name : ref.to) + ' · ' + e.kind + (e.label ? ' · ' + e.label : '') + ' · ' + Math.round(v7EdgeWeight(e)) + 'm';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '해제'; b.dataset.delEdge = e.from + '|' + e.to;
+      b.addEventListener('click', () => v7AdminDelEdge(e.from, e.to));
+      row.appendChild(sp); row.appendChild(b); list.appendChild(row);
+    });
+    const cnt = $('#rvNodeCount'); if (cnt) cnt.textContent = '노드 ' + v7.graphData.nodes.length + ' · 엣지 ' + v7.graphData.edges.length;
+  }
+  function v7AdminSaveNode(){
+    const id = v7.adminNode; const n = v7Node(id); if (!n) { v7AdminStatus('노드를 먼저 선택하세요', true); return; }
+    const name = ($('#rvName').value || '').trim(); if (!name) { v7AdminStatus('노드 이름을 입력하세요', true); return; }
+    const res = parseCoordText($('#rvLatLng').value);
+    if (!res.ok) { v7AdminStatus('⚠️ ' + res.msg, true); return; }
+    n.name = name; n.kind = $('#rvKind').value || n.kind;
+    const fl = $('#rvFloor').value.trim(); if (fl === '') delete n.floor; else n.floor = parseInt(fl, 10) || 1;
+    const bld = $('#rvBuild').value.trim(); if (bld) n.buildingId = bld; else delete n.buildingId;
+    const sh = $('#rvShort').value.trim(); if (sh) n.short = sh; else delete n.short;
+    const pl = $('#rvPlaceSel') ? $('#rvPlaceSel').value : ''; if (pl) n.placeId = pl; else delete n.placeId;
+    const hint = $('#rvHint').value.trim(); if (hint) n.indoorHint = hint; else delete n.indoorHint;
+    n.lat = res.lat; n.lng = res.lng;
+    v7RefreshWeights();
+    v7SaveGraph(); v7BuildIndex(); v7RecomputeRoute(true);
+    if (state.map) { buildMapBuildings(); updateOverlay(); }
+    if (state.selectedId) renderDestCard();
+    v7AdminRefresh();
+    v7AdminStatus('💾 저장 · ' + n.name + ' (' + n.lat.toFixed(6) + ', ' + n.lng.toFixed(6) + ') · 지도·AR·경로에 바로 반영', false);
+    showToast('💾 경로 노드 저장 · ' + n.name, 1700);
+  }
+  function v7AdminGpsNode(){
+    const fix = state.adminGps || state.gps;
+    if (!fix) { v7AdminStatus('GPS를 아직 잡지 못했어요 · 실외에서 잠시 기다려 주세요', true); return; }
+    const el = $('#rvLatLng'); if (el) el.value = fix.lat.toFixed(6) + ', ' + fix.lng.toFixed(6);
+    v7AdminStatus('📍 현재 GPS를 입력칸에 넣었어요 · [💾 노드 저장]을 누르면 반영됩니다', false);
+  }
+  function v7AdminAddNode(){
+    const name = ($('#rvName').value || '').trim();
+    const res = parseCoordText($('#rvLatLng').value);
+    if (!name) { v7AdminStatus('새 노드 이름을 입력하세요', true); return; }
+    if (!res.ok) { v7AdminStatus('⚠️ ' + res.msg, true); return; }
+    let nid = 'custom_' + Date.now().toString(36);
+    const nn = { id: nid, name: name, kind: $('#rvKind').value || 'path', lat: res.lat, lng: res.lng, custom: true };
+    const fl = $('#rvFloor').value.trim(); if (fl) nn.floor = parseInt(fl, 10) || 1;
+    const bld = $('#rvBuild').value.trim(); if (bld) nn.buildingId = bld;
+    const sh = $('#rvShort').value.trim(); if (sh) nn.short = sh;
+    const pl = $('#rvPlaceSel') ? $('#rvPlaceSel').value : ''; if (pl) nn.placeId = pl;
+    v7.graphData.nodes.push(nn); v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
+    v7AdminRefresh();
+    const sel = $('#rvNodeSel'); if (sel) { sel.value = nid; v7AdminLoadNode(nid); }
+    v7AdminStatus('➕ 새 노드 추가 · ' + name + ' (' + nid + ') · [엣지 연결]로 이어 주세요', false);
+  }
+  function v7AdminDelNode(){
+    const id = v7.adminNode; const n = v7Node(id); if (!n) return;
+    v7.graphData.nodes = v7.graphData.nodes.filter(x => x.id !== id);
+    v7.graphData.edges = v7.graphData.edges.filter(e => e.from !== id && e.to !== id);
+    v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
+    v7AdminRefresh();
+    if (state.map) { buildMapBuildings(); updateOverlay(); }
+    v7AdminStatus('🗑 노드 삭제 · ' + n.name, false);
+  }
+  function v7AdminAddEdge(){
+    const a = v7.adminNode, b = $('#rvEdgeTo').value;
+    if (!v7Node(a) || !v7Node(b)) { v7AdminStatus('연결할 두 노드를 고르세요', true); return; }
+    if (a === b) { v7AdminStatus('같은 노드끼리는 연결할 수 없어요', true); return; }
+    const dup = v7.graphData.edges.some(e => (e.from === a && e.to === b) || (e.from === b && e.to === a));
+    if (dup) { v7AdminStatus('이미 연결된 엣지가 있어요', true); return; }
+    const kind = $('#rvEdgeKind').value || 'walk';
+    const label = ($('#rvEdgeLabel').value || '').trim();
+    const A = v7Node(a), B = v7Node(b);
+    const e = { from: a, to: b, kind: kind, weight: Math.round(haversine(A.lat, A.lng, B.lat, B.lng) * 10) / 10 };
+    if (label) e.label = label;
+    v7.graphData.edges.push(e);
+    v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
+    v7AdminEdgeList();
+    $('#rvEdgeLabel').value = '';
+    v7AdminStatus('🔗 엣지 연결 · ' + A.name + ' ↔ ' + B.name + ' (' + kind + ', ' + Math.round(e.weight) + 'm)', false);
+  }
+  function v7AdminDelEdge(a, b){
+    v7.graphData.edges = v7.graphData.edges.filter(e => !((e.from === a && e.to === b) || (e.from === b && e.to === a)));
+    v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
+    v7AdminEdgeList();
+    v7AdminStatus('엣지 해제 · ' + a + ' ↔ ' + b, false);
+  }
+  function v7AdminExport(){
+    const data = { kind: 'webar-wayfinder-route-graph', version: 7, exportedAt: new Date().toISOString(), meta: v7.graphData.meta, nodes: v7.graphData.nodes, edges: v7.graphData.edges };
+    const text = JSON.stringify(data, null, 1);
+    try {
+      const blob = new Blob([text], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'route-graph.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) { /* noop */ } }, 1500);
+    } catch (e) { /* noop */ }
+    window.__wf7LastExport = text;
+    v7AdminStatus('⬇️ 경로 JSON 내보내기 완료 · 노드 ' + v7.graphData.nodes.length + ' · 엣지 ' + v7.graphData.edges.length, false);
+    showToast('⬇️ 경로 JSON 내보내기 · route-graph.json', 1700);
+  }
+  function v7AdminImport(text){
+    let g;
+    try { g = JSON.parse(text); } catch (e) { v7AdminStatus('⚠️ JSON을 읽을 수 없어요 · ' + e.message, true); return false; }
+    if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.edges)) { v7AdminStatus('⚠️ routeGraph JSON 형식이 아니에요 (nodes·edges 배열 필요)', true); return false; }
+    const bad = g.nodes.filter(n => !n || !n.id || typeof n.lat !== 'number' || typeof n.lng !== 'number');
+    if (bad.length) { v7AdminStatus('⚠️ 노드 형식 오류 ' + bad.length + '개 (id·lat·lng 필요)', true); return false; }
+    v7.graphData = { meta: Object.assign({}, ROUTE_GRAPH.meta, g.meta || {}), nodes: g.nodes, edges: g.edges };
+    v7RefreshWeights();
+    v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
+    if (state.map) updateOverlay();
+    v7AdminRefresh();
+    v7AdminStatus('⬆️ 경로 JSON 적용 완료 · 노드 ' + g.nodes.length + ' · 엣지 ' + g.edges.length, false);
+    showToast('⬆️ 경로 JSON 가져오기 완료', 1700);
+    return true;
+  }
+  function v7AdminReset(){
+    v7.graphData = v7Clone(ROUTE_GRAPH);
+    try { localStorage.removeItem(V7_STORE_KEY); } catch (e) { /* noop */ }
+    v7BuildIndex(); v7RecomputeRoute(true);
+    if (state.map) updateOverlay();
+    v7AdminRefresh();
+    v7AdminStatus('↩️ 경로 그래프를 기본값(1차 추정 보행로)으로 되돌렸어요', false);
+    showToast('경로 그래프 초기화', 1500);
+  }
+  function v7RenderQrForCp(cpId){
+    v7.qrSel = cpId || INDOOR_CHECKPOINTS[0].id;
+    const cp = v7CheckpointById(v7.qrSel); if (!cp) return;
+    const url = v7QrUrl(cp.id);
+    const urlEl = $('#cpQrUrl'); if (urlEl) urlEl.textContent = url;
+    const cv = $('#cpQrCanvas');
+    let qrInfo = null;
+    try { qrInfo = v7QR.draw(cv, url); } catch (e) { qrInfo = null; }
+    if (cv) cv.dataset.cp = cp.id, cv.dataset.text = url, cv.dataset.qrSize = qrInfo ? String(qrInfo.size) : '0', cv.dataset.qrVersion = qrInfo ? String(qrInfo.version) : '0';
+    const hint = $('#cpQrHint');
+    if (hint) hint.textContent = 'QR 내용: ' + url + ' — 스캔 한 번으로 이 체크포인트에서 실내 안내가 바로 시작됩니다.';
+  }
+  function v7CopyQrLink(){
+    const url = v7QrUrl(v7.qrSel || INDOOR_CHECKPOINTS[0].id);
+    const done = ok => v7AdminStatus(ok ? '📋 체크포인트 QR 링크를 복사했어요' : '복사가 막혀 있어요 · 링크를 길게 눌러 복사해 주세요', !ok);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(true)).catch(() => done(false));
+    else done(false);
+    window.__wf7LastCopied = url;
+  }
+  function v7DownloadQr(){
+    const cv = $('#cpQrCanvas'); if (!cv) return;
+    try {
+      const a = document.createElement('a');
+      a.href = cv.toDataURL('image/png'); a.download = 'wayfinder-qr-' + (v7.qrSel || 'cp') + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      v7AdminStatus('⬇️ QR 이미지 저장 · wayfinder-qr-' + (v7.qrSel || 'cp') + '.png', false);
+    } catch (e) { v7AdminStatus('QR 이미지를 저장할 수 없어요', true); }
+  }
+
+  function v7BootFromUrl(){
+    try {
+      const qs = new URLSearchParams(location.search);
+      const cp = qs.get('cp');
+      const dest = qs.get('dest');
+      if (cp && v7CheckpointById(cp)) { v7ApplyCheckpoint(cp, { source: 'url', dest: dest || null }); return; }
+      if (dest) {
+        const d = v7ResolveDestParam(dest);
+        if (d) { v7.dest = d; v7RecomputeRoute(true); if (d.type === 'place') selectPlace(d.id, { pan: true }); if (state.map) updateOverlay(); }
+      }
+    } catch (e) { /* noop */ }
+  }
+
+  v7.graphData = v7LoadGraph();
+  v7BuildIndex();
+  v7.ready = true;
+  v7InitDom();
+  window.__wf7 = {
+    version: V7_VERSION,
+    graph: function(){ return v7.graphData; },
+    route: function(){ return v7.route; },
+    guide: function(){ return v7GuideInfo(); },
+    opts: function(){ return Object.assign({}, v7.opts); },
+    setOpts: function(o){ Object.assign(v7.opts, o); v7SetOption('indoor', v7.opts.indoor); v7SetOption('accessible', v7.opts.accessible); return v7.route; },
+    recompute: function(){ return v7RecomputeRoute(true); },
+    astar: function(a, b, o){ return v7Astar(a, b, Object.assign({}, v7.opts, o || {})); },
+    checkpoint: function(){ return v7.cpId; },
+    applyCheckpoint: v7ApplyCheckpoint,
+    checkpoints: function(){ return INDOOR_CHECKPOINTS; },
+    nearest: function(lat, lng){ return v7NearestNode({ lat: lat, lng: lng }); },
+    node: function(id){ return v7Node(id); },
+    qr: function(text){ return v7QR.encode(text); },
+    qrUrl: v7QrUrl,
+    parseCp: v7ParseCpFromText,
+    addNode: function(n){ v7.graphData.nodes.push(n); v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true); return true; },
+    addEdge: function(a, b, kind, label){ const A = v7Node(a), B = v7Node(b); if (!A || !B) return false; const e = { from: a, to: b, kind: kind || 'walk', weight: Math.round(haversine(A.lat, A.lng, B.lat, B.lng) * 10) / 10 }; if (label) e.label = label; v7.graphData.edges.push(e); v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true); return true; },
+    simPos: function(lat, lng){
+      v7.simPos = (lat == null) ? null : { lat: lat, lng: lng };
+      v7RecomputeRoute(true);
+      if (state.map) updateOverlay();
+      return v7.route;
+    },
+    walkRadius: V7_WALK_RADIUS
+  };
+
+  /* =========================================================
      초기화
      ========================================================= */
   function init(){
@@ -3869,6 +5383,8 @@
       const qs = new URLSearchParams(location.search);
       if (qs.get('admin') === '1') openAdmin();
     } catch (e) { /* noop */ }
+
+    if (typeof v7BootFromUrl === 'function') v7BootFromUrl();
 
     requestAnimationFrame(loop);
   }
