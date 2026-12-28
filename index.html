@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- WebAR 이정표 v7.2 · 2026-12-29 · v7 엔진 + 관리자 버튼 기본 숨김(?admin=1 전용) + 관리자 설정 쉬운 용어·섹션 접기 (v7.1 화면 다이어트 포함) -->
+<!-- WebAR 이정표 v7.2.1 · 2026-12-29 · v7 엔진 + 관리자 버튼 기본 숨김(?admin=1 전용) + 관리자 설정 쉬운 용어·섹션 접기 + 관리자 패널 모바일 스크롤·잘림 수정 (v7.1 화면 다이어트 포함) -->
 <html lang="ko" data-app-version="v7">
 <head>
 <meta charset="utf-8">
@@ -377,14 +377,15 @@
   #adminBackdrop{position:absolute;inset:0;z-index:70;background:rgba(2,8,14,.66);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
   #adminSheet{position:absolute;left:0;right:0;bottom:0;z-index:71;max-height:86%;display:flex;flex-direction:column;
     background:linear-gradient(180deg, rgba(10,25,40,.99), rgba(5,14,24,.995));border:1px solid rgba(103,232,249,.34);border-bottom:0;
-    border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);
+    border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);overflow:hidden;
     transform:translateY(102%);transition:transform .3s cubic-bezier(.2,.8,.25,1);visibility:hidden}
   body.admin-open #adminBackdrop{opacity:1;pointer-events:auto}
   body.admin-open #adminSheet{transform:none;visibility:visible}
   .adminHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 16px 0;flex:none}
   .adminHead h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
   .adminClose{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#dbe9f4;font-size:12px;font-weight:800;cursor:pointer}
-  .adminBody{overflow-y:auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;-webkit-overflow-scrolling:touch}
+  .adminBody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 16px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px}
+  .adminBody > *{flex:0 0 auto}
   .adminIntro{margin:0;font-size:11.5px;line-height:1.55;color:#c6d8e7}
   .adminGps{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:#d9fff4;background:rgba(6,30,26,.7);border:1px solid rgba(52,211,153,.4);border-radius:12px;padding:9px 11px;line-height:1.4}
   .adminGps.wait{color:#c9f7ff;background:rgba(5,28,40,.74);border-color:rgba(34,211,238,.45)}
@@ -666,7 +667,7 @@
   #cpQrCanvas{width:170px;height:170px;align-self:center;background:#fff;border-radius:10px}
   #cpQrUrl{font-size:10px;font-weight:700;color:#9fe9f7;word-break:break-all;background:rgba(4,14,24,.85);border:1px solid rgba(103,232,249,.25);border-radius:9px;padding:6px 8px}
   /* v7.2: 관리자 설정 쉬운 말 개편 — 섹션 접기/펼치기 */
-  details.adminSec{display:block;padding:0;overflow:hidden}
+  details.adminSec{display:block;flex:none;padding:0;overflow:hidden}
   details.adminSec > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;padding:12px 12px;font-size:13.5px;font-weight:800;color:#eafaff;letter-spacing:-.01em;user-select:none}
   details.adminSec > summary::-webkit-details-marker{display:none}
   details.adminSec > summary::after{content:'▾';margin-left:auto;font-size:11px;color:var(--cyan2);transition:transform .2s}
@@ -674,7 +675,7 @@
   details.adminSec[open] > summary{border-bottom:1px solid rgba(103,232,249,.16)}
   details.adminSec > summary .secNo{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(34,211,238,.18);border:1px solid rgba(103,232,249,.5);font-size:11px;color:#9fe9f7;flex:none}
   details.adminSec > .secBody{display:flex;flex-direction:column;gap:7px;padding:10px 10px 12px}
-  details.adminSub{border:1px solid rgba(103,232,249,.18);border-radius:12px;padding:0;background:rgba(255,255,255,.03)}
+  details.adminSub{flex:none;border:1px solid rgba(103,232,249,.18);border-radius:12px;padding:0;background:rgba(255,255,255,.03)}
   details.adminSub > summary{cursor:pointer;list-style:none;padding:8px 10px;font-size:11.5px;font-weight:800;color:#bfe6f5;display:flex;align-items:center}
   details.adminSub > summary::-webkit-details-marker{display:none}
   details.adminSub > summary::after{content:'▾';margin-left:auto;font-size:10px;color:var(--cyan2)}
