@@ -358,6 +358,7 @@
     opacity:.5;color:#d9ecf8;border:1px solid var(--line);background:var(--glass);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
   #adminBtn:active{opacity:.9}
+  #adminBtn[hidden]{display:none!important} /* 일반 사용자 화면: 관리자 버튼 기본 숨김 (?admin=1 일 때만 표시) */
   .topLeft{display:flex;align-items:center;gap:6px;min-width:0;pointer-events:none}
   .topLeft > *{pointer-events:auto}
   #mapBackBtn{display:none;flex:none;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;
@@ -664,6 +665,21 @@
   .rvEdge button{flex:none;border:1px solid rgba(251,146,60,.5);background:rgba(251,146,60,.12);color:#ffd7b3;font-size:9.5px;font-weight:800;border-radius:8px;padding:3px 6px;cursor:pointer;font-family:inherit}
   #cpQrCanvas{width:170px;height:170px;align-self:center;background:#fff;border-radius:10px}
   #cpQrUrl{font-size:10px;font-weight:700;color:#9fe9f7;word-break:break-all;background:rgba(4,14,24,.85);border:1px solid rgba(103,232,249,.25);border-radius:9px;padding:6px 8px}
+  /* v7.2: 관리자 설정 쉬운 말 개편 — 섹션 접기/펼치기 */
+  details.adminSec{display:block;padding:0;overflow:hidden}
+  details.adminSec > summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;padding:12px 12px;font-size:13.5px;font-weight:800;color:#eafaff;letter-spacing:-.01em;user-select:none}
+  details.adminSec > summary::-webkit-details-marker{display:none}
+  details.adminSec > summary::after{content:'▾';margin-left:auto;font-size:11px;color:var(--cyan2);transition:transform .2s}
+  details.adminSec:not([open]) > summary::after{transform:rotate(-90deg)}
+  details.adminSec[open] > summary{border-bottom:1px solid rgba(103,232,249,.16)}
+  details.adminSec > summary .secNo{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(34,211,238,.18);border:1px solid rgba(103,232,249,.5);font-size:11px;color:#9fe9f7;flex:none}
+  details.adminSec > .secBody{display:flex;flex-direction:column;gap:7px;padding:10px 10px 12px}
+  details.adminSub{border:1px solid rgba(103,232,249,.18);border-radius:12px;padding:0;background:rgba(255,255,255,.03)}
+  details.adminSub > summary{cursor:pointer;list-style:none;padding:8px 10px;font-size:11.5px;font-weight:800;color:#bfe6f5;display:flex;align-items:center}
+  details.adminSub > summary::-webkit-details-marker{display:none}
+  details.adminSub > summary::after{content:'▾';margin-left:auto;font-size:10px;color:var(--cyan2)}
+  details.adminSub:not([open]) > summary::after{transform:rotate(-90deg)}
+  .adminSubBody{display:flex;flex-direction:column;gap:6px;padding:0 8px 9px}
 
   @media (prefers-reduced-motion:reduce){
     .scanLine,.inArrow .inner,.mapPin.sel .ring,#mapMe .mePulse{animation:none}
@@ -726,7 +742,7 @@
         </svg>
         <span class="camLabel">실제 카메라 AR 켜기</span>
       </button>
-      <button id="adminBtn" type="button" aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
+      <button id="adminBtn" type="button" hidden aria-label="관리자용 현장 GPS 좌표 설정" title="관리자용 좌표 설정">⚙️</button>
     </div>
   </header>
 
@@ -924,10 +940,10 @@
         <li><b>실내 표지판 AR</b> — 가상 표지판 3종 또는 사진을 스캔하면 실내 방향 화살표가 겹쳐 뜹니다.</li>
         <li><b>v7 보행로 길안내(A* 우회경로)</b> — 목적지를 고르면 지도에 직선 대신 실제 보행로를 따라 <b>A* 최단경로</b>가 그려지고, 건물 안을 통과하는 구간은 <b>점선 + 🏢 통과 배지</b>로 표시됩니다. 목적지 카드에 총 보행 거리·예상 도보 시간·경로 요약(예: 정문 주차장 → 본관 로비 통과 → 생활관 A동)이 나오며, <b>[🏢 실내 통과 포함/우회]</b>·<b>[♿ 계단 우회]</b> 토글로 경로를 바꿀 수 있습니다.</li>
         <li><b>AR 턴바이트턴</b> — AR 화면 아래 하단 카드 하나에 <b>목적지 이름 · 다음 회전(예: 30m 앞 우회전 ↪) · 도보 거리와 시간(도보 316m · 약 4분)</b>만 깔끔하게 표시됩니다. 목적지 핀의 거리는 직선거리라서 <b>직선</b>이라고 표시되고, 도보 거리와 구분됩니다. 카드의 <b>[옵션]</b>을 누르면 <b>[다음 구간 →]</b>·<b>[📷 QR/표지판 스캔]</b>·<b>[실내 통과 포함]</b>·<b>[계단 우회]</b>가 펼쳐집니다. 웨이포인트 12m 안에 들어오거나 [다음 구간 →]을 누르면 자동으로 다음 구간으로 넘어갑니다.</li>
-        <li><b>실내 체크포인트(QR)</b> — <b>[📷 QR/표지판 스캔]</b> 버튼 또는 벽면 QR 링크(<code>?cp=main_lobby</code>, 예: <code>?cp=main_lobby&amp;dest=sikdang</code>)로 실내 위치를 확정하면 GPS 오차 없이 그 자리에서 실내 복도 턴바이트턴이 시작됩니다. 관리자 ⚙️에서 체크포인트별 QR 이미지·링크를 만들 수 있습니다.</li>
+        <li><b>실내 체크포인트(QR)</b> — <b>[📷 QR/표지판 스캔]</b> 버튼 또는 벽면 QR 링크(<code>?cp=main_lobby</code>, 예: <code>?cp=main_lobby&amp;dest=sikdang</code>)로 실내 위치를 확정하면 GPS 오차 없이 그 자리에서 실내 복도 턴바이트턴이 시작됩니다. 운영 담당자용 관리자 화면에서 체크포인트별 QR 이미지·링크를 만들 수 있습니다.</li>
       </ul>
-      <p class="fine">v7 보행로 경로 그래프는 위성사진(2026-12-21)·OSM 도로를 바탕으로 만든 <b>1차 추정 뼈대</b>이며 실내 층·복도 위치도 시연용 추정입니다. 현장 실측 GPS로 미세 조정이 필요하며, ⚙️ 관리자 <b>경로 그래프 편집</b>에서 노드·엣지를 고치고 <b>경로 JSON</b>으로 내보내거나 가져올 수 있습니다.</p>
-      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 지도 현재 위치 표시와 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관됩니다.</p>
+      <p class="fine">v7 보행로 경로 그래프는 위성사진(2026-12-21)·OSM 도로를 바탕으로 만든 <b>1차 추정 뼈대</b>이며 실내 층·복도 위치도 시연용 추정입니다. 현장 실측 GPS로 미세 조정이 필요하며, 운영 담당자용 관리자 화면의 <b>경로 그래프 편집</b>에서 노드·엣지를 고치고 <b>경로 JSON</b>으로 내보내거나 가져올 수 있습니다.</p>
+      <p class="fine">개인정보: 카메라 영상, 위치, 선택한 사진은 기기 안에서만 처리되며 저장·전송하지 않습니다. 위치 정보는 지도 현재 위치 표시와 실제 카메라 AR 모드(또는 관리자 현장 좌표 저장)에서만 사용합니다. 운영 담당자용 관리자 모드에서 저장한 현장 좌표는 이 기기의 브라우저(localStorage)에만 보관되며, 일반 화면에서는 아무것도 바뀌지 않습니다.</p>
       <div class="sheetBtns">
         <button id="fullBtn2" type="button" class="primary">전체 화면으로 보기</button>
         <button id="sheetClose" type="button">닫기</button>
@@ -936,79 +952,100 @@
   </section>
 
   <div id="adminBackdrop"></div>
-  <section id="adminSheet" role="dialog" aria-modal="true" aria-label="관리자 현장 GPS 좌표 설정">
+  <section id="adminSheet" role="dialog" aria-modal="true" aria-label="관리자 설정">
     <div class="sheetHandle"></div>
     <div class="adminHead">
-      <h2>⚙️ 관리자 · 현장 GPS 좌표</h2>
-      <button id="adminClose" class="adminClose" type="button" aria-label="관리자 패널 닫기">✕</button>
+      <h2>⚙️ 관리자 설정</h2>
+      <button id="adminClose" class="adminClose" type="button" aria-label="관리자 설정 닫기">✕</button>
     </div>
     <div class="adminBody">
-      <p class="adminIntro">건물 앞에 서서 아래에서 건물을 고르고 <b>[📍 현재 위치(GPS)를 이 건물로 저장]</b>을 누르거나, 구글 지도 등에서 확인한 좌표를 <b>[💾 입력한 좌표 저장]</b>으로 넣으면 이 기기에 저장되어 지도 핀 위치와 AR 거리·방향에 바로 반영됩니다. (연수생 화면에는 표시되지 않습니다.)</p>
-      <div id="adminGps" class="adminGps wait"><span class="gdot"></span><span id="adminGpsText">GPS 위치를 확인하는 중…</span></div>
-      <label class="adminLbl" for="adminTarget">좌표를 찍을 건물</label>
-      <select id="adminTarget"></select>
-      <button id="adminSave" class="adminBtn primary" type="button" disabled>📍 현재 위치(GPS)를 이 건물로 저장</button>
-      <div class="adminManual">
-        <label class="adminLbl" for="adminManualInput">또는 좌표 직접 입력 (구글 지도 등)</label>
-        <input id="adminManualInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 36.791487, 127.224914" aria-label="좌표 직접 입력 (위도, 경도)">
-        <button id="adminManualSave" class="adminBtn" type="button">💾 입력한 좌표 저장</button>
-        <p class="adminManualHint" id="adminManualHint">위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)</p>
-      </div>
-      <div class="adminBtns">
-        <button id="adminCopy" class="adminBtn" type="button">📋 수정된 좌표 복사</button>
-        <button id="adminReset" class="adminBtn danger" type="button">초기화</button>
-      </div>
-      <div id="adminStatus" class="adminStatus" role="status" aria-live="polite"></div>
-      <div class="adminList" id="adminList"></div>
-      <textarea id="adminPreview" class="adminPreview" readonly aria-label="수정된 좌표 미리보기"></textarea>
-      <div class="adminSec" id="adminRouteSec">
-        <h3>🗺️ 경로 그래프 편집 (v7 · A* 보행로)</h3>
-        <p class="adminManualHint">위성사진·OSM 도로 기준 1차 추정 보행로입니다. 좌표를 붙여넣거나 현장 GPS로 노드를 고치고 <b>[⬇️ 경로 JSON 내보내기]</b>로 공유하세요. 편집 내용은 이 기기 브라우저(localStorage)에만 저장됩니다. <span id="rvNodeCount"></span></p>
-        <label class="adminLbl" for="rvNodeSel">편집할 노드</label>
-        <select id="rvNodeSel"></select>
-        <div class="adminGrid">
-          <label class="adminLbl" for="rvName">이름<input id="rvName" type="text" autocomplete="off"></label>
-          <label class="adminLbl" for="rvKind">종류<select id="rvKind"><option value="path">path · 보행로</option><option value="junction">junction · 갈림길</option><option value="entrance">entrance · 출입문</option><option value="stairs">stairs · 계단</option><option value="indoor">indoor · 실내</option></select></label>
-          <label class="adminLbl" for="rvLatLng">위도, 경도<input id="rvLatLng" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="36.791487, 127.224914"></label>
-          <label class="adminLbl" for="rvFloor">층 (실내)<input id="rvFloor" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
-          <label class="adminLbl" for="rvBuild">건물 ID<input id="rvBuild" type="text" autocomplete="off" placeholder="예: main"></label>
-          <label class="adminLbl" for="rvShort">짧은 이름<input id="rvShort" type="text" autocomplete="off" placeholder="예: 정문"></label>
-          <label class="adminLbl" for="rvPlaceSel">연결 시설(place)<select id="rvPlaceSel"></select></label>
-          <label class="adminLbl" for="rvHint">실내 힌트<input id="rvHint" type="text" autocomplete="off" placeholder="예: 계단 왼쪽"></label>
+      <p class="adminIntro">여기서 바꾼 내용은 <b>지금 이 폰에만</b> 임시 저장돼요. 모든 사람 화면에 반영하려면 아래 <b>[📋 바꾼 건물 위치 복사]</b>·<b>[⬇️ 길 데이터 파일로 저장]</b>으로 저장해서 개발자(피클)에게 보내 주세요.</p>
+
+      <!-- 1. 건물 위치 -->
+      <details class="adminSec" id="adminPlaceSec" open>
+        <summary><span class="secNo">1</span>건물 위치 고치기</summary>
+        <div class="secBody">
+          <div id="adminGps" class="adminGps wait"><span class="gdot"></span><span id="adminGpsText">GPS 위치를 확인하는 중…</span></div>
+          <label class="adminLbl" for="adminTarget">위치 고칠 건물</label>
+          <select id="adminTarget"></select>
+          <button id="adminSave" class="adminBtn primary" type="button" disabled>📍 지금 서 있는 곳을 이 건물 위치로 저장</button>
+          <div class="adminManual">
+            <label class="adminLbl" for="adminManualInput">지도에서 복사한 좌표 붙여넣기</label>
+            <input id="adminManualInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 36.791487, 127.224914" aria-label="좌표 붙여넣기 (위도, 경도)">
+            <button id="adminManualSave" class="adminBtn" type="button">💾 입력한 좌표 저장</button>
+            <p class="adminManualHint" id="adminManualHint">위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)</p>
+          </div>
+          <div class="adminBtns">
+            <button id="adminCopy" class="adminBtn" type="button">📋 바꾼 건물 위치 복사</button>
+            <button id="adminReset" class="adminBtn danger" type="button">원래대로</button>
+          </div>
+          <div id="adminStatus" class="adminStatus" role="status" aria-live="polite"></div>
+          <details class="adminSub" id="adminListFold">
+            <summary>바꾼 건물 위치 목록 보기</summary>
+            <div class="adminSubBody">
+              <div class="adminList" id="adminList"></div>
+              <textarea id="adminPreview" class="adminPreview" readonly aria-label="바꾼 건물 위치 미리보기"></textarea>
+            </div>
+          </details>
         </div>
-        <div class="adminRowBtns">
-          <button id="rvSaveNode" class="adminBtn primary" type="button">💾 노드 저장</button>
-          <button id="rvGpsNode" class="adminBtn" type="button">📍 현재 GPS 넣기</button>
-          <button id="rvAddNode" class="adminBtn" type="button">➕ 새 노드 추가</button>
-          <button id="rvDelNode" class="adminBtn danger" type="button">🗑 노드 삭제</button>
+      </details>
+
+      <!-- 2. 길(보행로) -->
+      <details class="adminSec" id="adminRouteSec">
+        <summary><span class="secNo">2</span>길(보행로) 고치기</summary>
+        <div class="secBody">
+          <p class="adminManualHint">건물 사이 실제로 걷는 길을 고치는 곳이에요. 바꾼 내용은 이 폰에만 저장되고, 모든 사람에게 반영하려면 <b>[⬇️ 길 데이터 파일로 저장]</b>한 파일을 개발자(피클)에게 보내 주세요. <span id="rvNodeCount"></span></p>
+          <label class="adminLbl" for="rvNodeSel">고칠 지점</label>
+          <select id="rvNodeSel"></select>
+          <div class="adminGrid">
+            <label class="adminLbl" for="rvName">지점 이름<input id="rvName" type="text" autocomplete="off"></label>
+            <label class="adminLbl" for="rvKind">지점 종류<select id="rvKind"><option value="path">걷는 길</option><option value="junction">갈림길</option><option value="entrance">출입문</option><option value="stairs">계단</option><option value="indoor">실내</option></select></label>
+            <label class="adminLbl" for="rvLatLng">위도, 경도<input id="rvLatLng" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="36.791487, 127.224914"></label>
+            <label class="adminLbl" for="rvFloor">층 (실내)<input id="rvFloor" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 1"></label>
+            <label class="adminLbl" for="rvBuild">건물 코드<input id="rvBuild" type="text" autocomplete="off" placeholder="예: main"></label>
+            <label class="adminLbl" for="rvShort">짧은 이름<input id="rvShort" type="text" autocomplete="off" placeholder="예: 정문"></label>
+            <label class="adminLbl" for="rvPlaceSel">연결된 시설<select id="rvPlaceSel"></select></label>
+            <label class="adminLbl" for="rvHint">실내 안내 문구<input id="rvHint" type="text" autocomplete="off" placeholder="예: 계단 왼쪽"></label>
+          </div>
+          <div class="adminRowBtns">
+            <button id="rvSaveNode" class="adminBtn primary" type="button">💾 지점 저장</button>
+            <button id="rvGpsNode" class="adminBtn" type="button">📍 지금 위치 넣기</button>
+            <button id="rvAddNode" class="adminBtn" type="button">➕ 새 지점 추가</button>
+            <button id="rvDelNode" class="adminBtn danger" type="button">🗑 지점 삭제</button>
+          </div>
+          <div class="adminLbl">이 지점에 이어진 길</div>
+          <div id="rvEdgeList"></div>
+          <div class="adminGrid">
+            <label class="adminLbl" for="rvEdgeTo">길로 이을 지점<select id="rvEdgeTo"></select></label>
+            <label class="adminLbl" for="rvEdgeKind">길 종류<select id="rvEdgeKind"><option value="walk">걸어 다니는 길</option><option value="indoor_pass">건물 안 통과</option><option value="stairs">계단</option><option value="accessible">무장애(엘리베이터)</option></select></label>
+          </div>
+          <label class="adminLbl" for="rvEdgeLabel">길 설명(선택)<input id="rvEdgeLabel" type="text" autocomplete="off" placeholder="예: 본관 정문 → 1층 로비"></label>
+          <button id="rvAddEdge" class="adminBtn" type="button">🔗 두 지점을 길로 연결</button>
+          <div class="adminRowBtns">
+            <button id="rvExport" class="adminBtn" type="button">⬇️ 길 데이터 파일로 저장</button>
+            <label class="adminBtn" for="rvImportFile" style="text-align:center;cursor:pointer">⬆️ 길 데이터 파일 불러오기<input id="rvImportFile" type="file" accept=".json,application/json" hidden></label>
+            <button id="rvReset" class="adminBtn danger" type="button">↩️ 길 원래대로</button>
+          </div>
+          <div id="rvStatus" style="min-height:14px;font-size:10.5px;font-weight:700;color:#8fe9f7"></div>
         </div>
-        <div id="rvEdgeList"></div>
-        <div class="adminGrid">
-          <label class="adminLbl" for="rvEdgeTo">연결할 노드<select id="rvEdgeTo"></select></label>
-          <label class="adminLbl" for="rvEdgeKind">엣지 종류<select id="rvEdgeKind"><option value="walk">walk · 보행로</option><option value="indoor_pass">indoor_pass · 실내 통과</option><option value="stairs">stairs · 계단</option><option value="accessible">accessible · 무장애(엘리베이터)</option></select></label>
+      </details>
+
+      <!-- 3. 실내 안내판 QR -->
+      <details class="adminSec" id="adminQrSec">
+        <summary><span class="secNo">3</span>실내 안내판 QR 만들기</summary>
+        <div class="secBody">
+          <p class="adminManualHint">실내 위치(안내판)마다 QR을 인쇄해 안내판·벽면에 붙이면, 스캔 한 번으로 그 자리 실내 안내가 바로 시작돼요. QR 그림은 이 폰에서 바로 만들어져요. ※ 안내판 사진을 알아보는 기능(이미지 마커 · MindAR 등)은 아직 미포함이에요.</p>
+          <label class="adminLbl" for="cpQrSel">실내 위치(안내판)</label>
+          <select id="cpQrSel"></select>
+          <div id="cpQrUrl"></div>
+          <canvas id="cpQrCanvas" width="220" height="220" aria-label="실내 위치 QR 코드"></canvas>
+          <p class="adminManualHint" id="cpQrHint"></p>
+          <div class="adminRowBtns">
+            <button id="cpQrCopy" class="adminBtn" type="button">📋 링크 복사</button>
+            <button id="cpQrDownload" class="adminBtn" type="button">⬇️ QR 이미지 저장</button>
+          </div>
         </div>
-        <label class="adminLbl" for="rvEdgeLabel">엣지 라벨(선택)<input id="rvEdgeLabel" type="text" autocomplete="off" placeholder="예: 본관 정문 → 1층 로비"></label>
-        <button id="rvAddEdge" class="adminBtn" type="button">🔗 엣지 연결</button>
-        <div class="adminRowBtns">
-          <button id="rvExport" class="adminBtn" type="button">⬇️ 경로 JSON 내보내기</button>
-          <label class="adminBtn" for="rvImportFile" style="text-align:center;cursor:pointer">⬆️ 경로 JSON 가져오기<input id="rvImportFile" type="file" accept=".json,application/json" hidden></label>
-          <button id="rvReset" class="adminBtn danger" type="button">↩️ 경로 기본값 초기화</button>
-        </div>
-        <div id="rvStatus" style="min-height:14px;font-size:10.5px;font-weight:700;color:#8fe9f7"></div>
-      </div>
-      <div class="adminSec" id="adminQrSec">
-        <h3>📱 체크포인트 QR 링크 (실내 위치 확정)</h3>
-        <p class="adminManualHint">체크포인트별 QR을 인쇄해 안내판·벽면에 붙이면, 스캔 한 번으로 브라우저가 열리며 해당 실내 위치가 확정됩니다(URL <code>?cp=아이디</code>). QR 이미지는 외부 API 없이 기기에서 바로 생성됩니다. ※ 실내 사진 이미지 마커 인식(MindAR 등)은 별도 마커 학습 파일이 필요해 아직 미포함입니다 — 지금은 QR URL + 체크포인트 선택으로 동일하게 동작합니다.</p>
-        <label class="adminLbl" for="cpQrSel">체크포인트</label>
-        <select id="cpQrSel"></select>
-        <div id="cpQrUrl"></div>
-        <canvas id="cpQrCanvas" width="220" height="220" aria-label="체크포인트 QR 코드"></canvas>
-        <p class="adminManualHint" id="cpQrHint"></p>
-        <div class="adminRowBtns">
-          <button id="cpQrCopy" class="adminBtn" type="button">📋 링크 복사</button>
-          <button id="cpQrDownload" class="adminBtn" type="button">⬇️ QR 이미지 저장</button>
-        </div>
-      </div>
+      </details>
     </div>
   </section>
 
@@ -1292,6 +1329,10 @@
   const fullBtn = $('#fullBtn'), fullBtn2 = $('#fullBtn2');
   const coordTableBody = $('#coordTableBody');
   const topAdminBtn = $('#adminBtn');
+  // 관리자 모드 판별 — 주소에 ?admin=1 이 있을 때만 ⚙️ 버튼 표시·관리자 패널 허용 (일반 화면은 숨김)
+  const ADMIN_MODE = (() => { try { return new URLSearchParams(location.search).get('admin') === '1'; } catch (e) { return false; } })();
+  if (topAdminBtn) topAdminBtn.hidden = !ADMIN_MODE;
+  document.body.classList.toggle('admin-mode', ADMIN_MODE);
   const adminBackdrop = $('#adminBackdrop'), adminClose = $('#adminClose');
   const adminTarget = $('#adminTarget'), adminSave = $('#adminSave'), adminCopy = $('#adminCopy'), adminReset = $('#adminReset');
   const adminGpsBox = $('#adminGps'), adminGpsText = $('#adminGpsText'), adminStatus = $('#adminStatus');
@@ -3833,7 +3874,7 @@
   fullBtn2.addEventListener('click', () => setFullscreen(!document.body.classList.contains('fullscreen')));
 
   /* =========================================================
-     관리자 모드 — 현장 GPS 좌표 찍기 (연수생 화면에는 안 보이는 ⚙️ 또는 ?admin=1)
+     관리자 모드 — 현장 GPS 좌표 찍기 (주소에 ?admin=1 이 있을 때만 ⚙️ 버튼 표시·패널 허용)
      ========================================================= */
   function placeName(id){
     const p = PLACES.find(x => x.id === id);
@@ -3905,7 +3946,7 @@
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-    if (!rows.length) return '저장된 현장 좌표가 아직 없습니다.\n건물 앞에서 [📍 현재 위치(GPS)를 이 건물로 저장]을 누르거나, 좌표를 직접 입력해 [💾 입력한 좌표 저장]을 눌러 주세요.';
+    if (!rows.length) return '바꾼 건물 위치가 아직 없어요.\n건물 앞에서 [📍 지금 서 있는 곳을 이 건물 위치로 저장]을 누르거나, 지도에서 복사한 좌표를 넣고 [💾 입력한 좌표 저장]을 눌러 주세요.';
     const lines = ['국립중앙청소년수련원 AR 이정표 · 현장 실측·입력 좌표 (' + stamp + ')'];
     rows.forEach(p => {
       const o = state.overrides[p.id];
@@ -3932,13 +3973,14 @@
       b.addEventListener('click', () => {
         delete state.overrides[p.id];
         persistOverrides(); applyOverrides(); adminRefresh();
-        adminStatusMsg(p.name + ' 좌표를 초기값으로 되돌렸어요', false);
-        showToast(p.name + ' 좌표 되돌림', 1600);
+        adminStatusMsg(p.name + ' 위치를 원래대로 되돌렸어요', false);
+        showToast(p.name + ' 위치 원래대로', 1600);
       });
       row.appendChild(n); row.appendChild(c); row.appendChild(b);
       adminList.appendChild(row);
     });
     adminPreview.value = buildCoordPreviewText();
+    const listFold = $('#adminListFold'); if (listFold) listFold.open = adminList.children.length > 0;
   }
 
   function adminRefresh(){ updateAdminGpsUI(); renderAdminList(); syncAdminManualInput(); }
@@ -3981,8 +4023,8 @@
     adminManualHint.classList.toggle('warn', !!warn);
     if (warn) return;
     if (!cur) { adminManualHint.textContent = '위도, 경도를 쉼표나 공백으로 구분해 붙여넣으세요. (예: 36.791487, 127.224914)'; return; }
-    const srcTxt = cur.src === 'manual' ? '직접 입력한 좌표' : (cur.src === 'gps' ? '현장 GPS로 저장한 좌표' : '기본 좌표 · 실측(지도·사진 보정)');
-    adminManualHint.textContent = '현재 값: ' + srcTxt + ' · 바꿔서 [💾 입력한 좌표 저장]을 누르면 바로 반영됩니다.';
+    const srcTxt = cur.src === 'manual' ? '직접 넣은 좌표' : (cur.src === 'gps' ? '지금 위치로 저장한 좌표' : '기본값(처음 설정)');
+    adminManualHint.textContent = '지금 값: ' + srcTxt + ' · 고쳐서 [💾 입력한 좌표 저장]을 누르면 바로 바뀌어요.';
   }
 
   function syncAdminManualInput(){
@@ -4010,11 +4052,12 @@
     persistOverrides();
     applyOverrides();
     adminRefresh();
-    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (직접 입력 · 지도·AR에 바로 반영)', false);
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (직접 입력 · 지도·AR에 바로 반영 · 이 폰에만 저장)', false);
     showToast('💾 ' + placeName(id) + ' 좌표 저장 · 지도 핀·AR 거리·방향에 반영', 1900);
   }
 
   function openAdmin(){
+    if (!ADMIN_MODE) return; // 일반 모드(?admin=1 없음)에서는 관리자 패널이 열리지 않도록 가드
     document.body.classList.add('admin-open');
     adminStatusMsg('');
     updateAdminGpsUI();
@@ -4038,13 +4081,13 @@
     persistOverrides();
     applyOverrides();
     adminRefresh();
-    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (지도·AR에 바로 반영)', false);
+    adminStatusMsg(placeName(id) + ' 좌표 저장 · ' + o.lat.toFixed(6) + ', ' + o.lng.toFixed(6) + ' (지도·AR에 바로 반영 · 이 폰에만 저장)', false);
     showToast('📍 ' + placeName(id) + ' 좌표 저장 · 지도 핀·AR 거리·방향에 반영', 1900);
   }
 
   function copyAdminCoords(){
     const text = adminPreview.value;
-    const done = ok => adminStatusMsg(ok ? '클립보드에 복사했어요 · 미리보기 텍스트도 함께 확인하세요' : '복사가 막혀 있어요 · 아래 미리보기 텍스트를 길게 눌러 복사해 주세요', !ok);
+    const done = ok => adminStatusMsg(ok ? '복사했어요 · 아래 미리보기 글도 함께 확인하세요' : '자동 복사가 안 됐어요 · 아래 미리보기 글을 길게 눌러 복사해 주세요', !ok);
     const fallback = () => {
       try {
         adminPreview.focus();
@@ -4064,8 +4107,8 @@
     persistOverrides();
     applyOverrides();
     adminRefresh();
-    adminStatusMsg('현장 좌표를 초기값으로 되돌렸어요', false);
-    showToast('현장 좌표를 초기화했어요', 1700);
+    adminStatusMsg('건물 위치를 원래대로 되돌렸어요', false);
+    showToast('건물 위치를 원래대로 돌렸어요', 1700);
   }
 
   topAdminBtn.addEventListener('click', openAdmin);
@@ -5144,7 +5187,11 @@
     on('#cpQrDownload', 'click', v7DownloadQr);
   }
 
-  /* ---------- v7 관리자: 경로 그래프 편집 · JSON · 체크포인트 QR ---------- */
+  /* ---------- v7 관리자: 길(보행로) 고치기 · 길 데이터 파일 · 실내 안내판 QR ---------- */
+  const V7_KIND_KO = { path: '걷는 길', junction: '갈림길', entrance: '출입문', stairs: '계단', indoor: '실내' };
+  const V7_EKIND_KO = { walk: '걸어 다니는 길', indoor_pass: '건물 안 통과', stairs: '계단', accessible: '무장애(엘리베이터)' };
+  function v7KindKo(k){ return V7_KIND_KO[k] || k || ''; }
+  function v7EKindKo(k){ return V7_EKIND_KO[k] || k || ''; }
   function v7AdminStatus(text, warn){
     const el = $('#rvStatus'); if (!el) return;
     el.textContent = text || ''; el.classList.toggle('warn', !!warn);
@@ -5155,7 +5202,7 @@
     sel.innerHTML = '';
     v7.graphData.nodes.forEach(n => {
       const o = document.createElement('option'); o.value = n.id;
-      o.textContent = n.name + ' · ' + n.kind + (n.buildingId ? ' · ' + n.buildingId : '');
+      o.textContent = n.name + ' · ' + v7KindKo(n.kind) + (n.buildingId ? ' · ' + (placeName(n.buildingId) || n.buildingId) : '');
       sel.appendChild(o);
     });
     sel.value = v7Node(cur) ? cur : (v7.graphData.nodes[0] ? v7.graphData.nodes[0].id : '');
@@ -5176,14 +5223,14 @@
     }
     v7AdminLoadNode(sel.value);
     if (cpSel) v7RenderQrForCp(cpSel.value || INDOOR_CHECKPOINTS[0].id);
-    v7AdminStatus('보행로 ' + v7.graphData.nodes.length + '개 노드 · ' + v7.graphData.edges.length + '개 엣지 (1차 추정 · 현장 보정 권장)', false);
+    v7AdminStatus('지점 ' + v7.graphData.nodes.length + '개 · 연결 길 ' + v7.graphData.edges.length + '개 (처음 만든 길 · 현장에서 다듬어 주세요)', false);
   }
   function v7AdminRefresh(){
     if (!document.body.classList.contains('admin-open')) return;
     const sel = $('#rvNodeSel'); if (!sel) return;
     const cur = sel.value;
     sel.innerHTML = '';
-    v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name + ' · ' + n.kind + (n.buildingId ? ' · ' + n.buildingId : ''); sel.appendChild(o); });
+    v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name + ' · ' + v7KindKo(n.kind) + (n.buildingId ? ' · ' + (placeName(n.buildingId) || n.buildingId) : ''); sel.appendChild(o); });
     sel.value = v7Node(cur) ? cur : (v7.graphData.nodes[0] ? v7.graphData.nodes[0].id : '');
     const toSel = $('#rvEdgeTo');
     if (toSel) { const t = toSel.value; toSel.innerHTML = ''; v7.graphData.nodes.forEach(n => { const o = document.createElement('option'); o.value = n.id; o.textContent = n.name; toSel.appendChild(o); }); if (v7Node(t)) toSel.value = t; }
@@ -5198,7 +5245,7 @@
     set('#rvLatLng', n.lat.toFixed(6) + ', ' + n.lng.toFixed(6));
     set('#rvHint', n.indoorHint || '');
     v7AdminEdgeList();
-    v7AdminStatus('선택한 노드: ' + n.name + ' (' + n.id + ')', false);
+    v7AdminStatus('고른 지점: ' + n.name, false);
   }
   function v7AdminEdgeList(){
     const list = $('#rvEdgeList'); if (!list) return;
@@ -5209,16 +5256,16 @@
       const other = v7Node(ref.to);
       const row = document.createElement('div'); row.className = 'rvEdge'; row.dataset.edge = e.from + '|' + e.to;
       const sp = document.createElement('span');
-      sp.textContent = (other ? other.name : ref.to) + ' · ' + e.kind + (e.label ? ' · ' + e.label : '') + ' · ' + Math.round(v7EdgeWeight(e)) + 'm';
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = '해제'; b.dataset.delEdge = e.from + '|' + e.to;
+      sp.textContent = (other ? other.name : ref.to) + ' · ' + v7EKindKo(e.kind) + (e.label ? ' · ' + e.label : '') + ' · ' + Math.round(v7EdgeWeight(e)) + 'm';
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '끊기'; b.dataset.delEdge = e.from + '|' + e.to;
       b.addEventListener('click', () => v7AdminDelEdge(e.from, e.to));
       row.appendChild(sp); row.appendChild(b); list.appendChild(row);
     });
-    const cnt = $('#rvNodeCount'); if (cnt) cnt.textContent = '노드 ' + v7.graphData.nodes.length + ' · 엣지 ' + v7.graphData.edges.length;
+    const cnt = $('#rvNodeCount'); if (cnt) cnt.textContent = '지점 ' + v7.graphData.nodes.length + ' · 연결 길 ' + v7.graphData.edges.length;
   }
   function v7AdminSaveNode(){
-    const id = v7.adminNode; const n = v7Node(id); if (!n) { v7AdminStatus('노드를 먼저 선택하세요', true); return; }
-    const name = ($('#rvName').value || '').trim(); if (!name) { v7AdminStatus('노드 이름을 입력하세요', true); return; }
+    const id = v7.adminNode; const n = v7Node(id); if (!n) { v7AdminStatus('고칠 지점을 먼저 고르세요', true); return; }
+    const name = ($('#rvName').value || '').trim(); if (!name) { v7AdminStatus('지점 이름을 입력하세요', true); return; }
     const res = parseCoordText($('#rvLatLng').value);
     if (!res.ok) { v7AdminStatus('⚠️ ' + res.msg, true); return; }
     n.name = name; n.kind = $('#rvKind').value || n.kind;
@@ -5233,19 +5280,19 @@
     if (state.map) { buildMapBuildings(); updateOverlay(); }
     if (state.selectedId) renderDestCard();
     v7AdminRefresh();
-    v7AdminStatus('💾 저장 · ' + n.name + ' (' + n.lat.toFixed(6) + ', ' + n.lng.toFixed(6) + ') · 지도·AR·경로에 바로 반영', false);
-    showToast('💾 경로 노드 저장 · ' + n.name, 1700);
+    v7AdminStatus('💾 저장 · ' + n.name + ' (' + n.lat.toFixed(6) + ', ' + n.lng.toFixed(6) + ') · 지도·AR·길 안내에 바로 반영', false);
+    showToast('💾 지점 저장 · ' + n.name, 1700);
   }
   function v7AdminGpsNode(){
     const fix = state.adminGps || state.gps;
     if (!fix) { v7AdminStatus('GPS를 아직 잡지 못했어요 · 실외에서 잠시 기다려 주세요', true); return; }
     const el = $('#rvLatLng'); if (el) el.value = fix.lat.toFixed(6) + ', ' + fix.lng.toFixed(6);
-    v7AdminStatus('📍 현재 GPS를 입력칸에 넣었어요 · [💾 노드 저장]을 누르면 반영됩니다', false);
+    v7AdminStatus('📍 지금 위치를 칸에 넣었어요 · [💾 지점 저장]을 누르면 반영돼요', false);
   }
   function v7AdminAddNode(){
     const name = ($('#rvName').value || '').trim();
     const res = parseCoordText($('#rvLatLng').value);
-    if (!name) { v7AdminStatus('새 노드 이름을 입력하세요', true); return; }
+    if (!name) { v7AdminStatus('새 지점 이름을 입력하세요', true); return; }
     if (!res.ok) { v7AdminStatus('⚠️ ' + res.msg, true); return; }
     let nid = 'custom_' + Date.now().toString(36);
     const nn = { id: nid, name: name, kind: $('#rvKind').value || 'path', lat: res.lat, lng: res.lng, custom: true };
@@ -5256,7 +5303,7 @@
     v7.graphData.nodes.push(nn); v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
     v7AdminRefresh();
     const sel = $('#rvNodeSel'); if (sel) { sel.value = nid; v7AdminLoadNode(nid); }
-    v7AdminStatus('➕ 새 노드 추가 · ' + name + ' (' + nid + ') · [엣지 연결]로 이어 주세요', false);
+    v7AdminStatus('➕ 새 지점 추가 · ' + name + ' · [🔗 두 지점을 길로 연결]로 이어 주세요', false);
   }
   function v7AdminDelNode(){
     const id = v7.adminNode; const n = v7Node(id); if (!n) return;
@@ -5265,14 +5312,14 @@
     v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
     v7AdminRefresh();
     if (state.map) { buildMapBuildings(); updateOverlay(); }
-    v7AdminStatus('🗑 노드 삭제 · ' + n.name, false);
+    v7AdminStatus('🗑 지점 삭제 · ' + n.name, false);
   }
   function v7AdminAddEdge(){
     const a = v7.adminNode, b = $('#rvEdgeTo').value;
-    if (!v7Node(a) || !v7Node(b)) { v7AdminStatus('연결할 두 노드를 고르세요', true); return; }
-    if (a === b) { v7AdminStatus('같은 노드끼리는 연결할 수 없어요', true); return; }
+    if (!v7Node(a) || !v7Node(b)) { v7AdminStatus('길로 이을 두 지점을 고르세요', true); return; }
+    if (a === b) { v7AdminStatus('같은 지점끼리는 이을 수 없어요', true); return; }
     const dup = v7.graphData.edges.some(e => (e.from === a && e.to === b) || (e.from === b && e.to === a));
-    if (dup) { v7AdminStatus('이미 연결된 엣지가 있어요', true); return; }
+    if (dup) { v7AdminStatus('이미 길로 이어져 있어요', true); return; }
     const kind = $('#rvEdgeKind').value || 'walk';
     const label = ($('#rvEdgeLabel').value || '').trim();
     const A = v7Node(a), B = v7Node(b);
@@ -5282,13 +5329,13 @@
     v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
     v7AdminEdgeList();
     $('#rvEdgeLabel').value = '';
-    v7AdminStatus('🔗 엣지 연결 · ' + A.name + ' ↔ ' + B.name + ' (' + kind + ', ' + Math.round(e.weight) + 'm)', false);
+    v7AdminStatus('🔗 두 지점을 길로 연결 · ' + A.name + ' ↔ ' + B.name + ' (' + v7EKindKo(kind) + ', ' + Math.round(e.weight) + 'm)', false);
   }
   function v7AdminDelEdge(a, b){
     v7.graphData.edges = v7.graphData.edges.filter(e => !((e.from === a && e.to === b) || (e.from === b && e.to === a)));
     v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
     v7AdminEdgeList();
-    v7AdminStatus('엣지 해제 · ' + a + ' ↔ ' + b, false);
+    v7AdminStatus('🔓 길 끊기 · ' + (v7Node(a) ? v7Node(a).name : a) + ' ↔ ' + (v7Node(b) ? v7Node(b).name : b), false);
   }
   function v7AdminExport(){
     const data = { kind: 'webar-wayfinder-route-graph', version: 7, exportedAt: new Date().toISOString(), meta: v7.graphData.meta, nodes: v7.graphData.nodes, edges: v7.graphData.edges };
@@ -5301,22 +5348,22 @@
       setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch (e) { /* noop */ } }, 1500);
     } catch (e) { /* noop */ }
     window.__wf7LastExport = text;
-    v7AdminStatus('⬇️ 경로 JSON 내보내기 완료 · 노드 ' + v7.graphData.nodes.length + ' · 엣지 ' + v7.graphData.edges.length, false);
-    showToast('⬇️ 경로 JSON 내보내기 · route-graph.json', 1700);
+    v7AdminStatus('⬇️ 길 데이터 파일로 저장 완료 · 지점 ' + v7.graphData.nodes.length + ' · 연결 길 ' + v7.graphData.edges.length, false);
+    showToast('⬇️ 길 데이터 파일 저장 · route-graph.json', 1700);
   }
   function v7AdminImport(text){
     let g;
-    try { g = JSON.parse(text); } catch (e) { v7AdminStatus('⚠️ JSON을 읽을 수 없어요 · ' + e.message, true); return false; }
-    if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.edges)) { v7AdminStatus('⚠️ routeGraph JSON 형식이 아니에요 (nodes·edges 배열 필요)', true); return false; }
+    try { g = JSON.parse(text); } catch (e) { v7AdminStatus('⚠️ 길 데이터 파일을 읽을 수 없어요 · ' + e.message, true); return false; }
+    if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.edges)) { v7AdminStatus('⚠️ 길 데이터 파일 형식이 아니에요 (지점·연결 길 목록이 필요해요)', true); return false; }
     const bad = g.nodes.filter(n => !n || !n.id || typeof n.lat !== 'number' || typeof n.lng !== 'number');
-    if (bad.length) { v7AdminStatus('⚠️ 노드 형식 오류 ' + bad.length + '개 (id·lat·lng 필요)', true); return false; }
+    if (bad.length) { v7AdminStatus('⚠️ 지점 정보가 빠진 곳 ' + bad.length + '개 (id·lat·lng 필요)', true); return false; }
     v7.graphData = { meta: Object.assign({}, ROUTE_GRAPH.meta, g.meta || {}), nodes: g.nodes, edges: g.edges };
     v7RefreshWeights();
     v7BuildIndex(); v7SaveGraph(); v7RecomputeRoute(true);
     if (state.map) updateOverlay();
     v7AdminRefresh();
-    v7AdminStatus('⬆️ 경로 JSON 적용 완료 · 노드 ' + g.nodes.length + ' · 엣지 ' + g.edges.length, false);
-    showToast('⬆️ 경로 JSON 가져오기 완료', 1700);
+    v7AdminStatus('⬆️ 길 데이터 파일 적용 완료 · 지점 ' + g.nodes.length + ' · 연결 길 ' + g.edges.length, false);
+    showToast('⬆️ 길 데이터 파일 불러오기 완료', 1700);
     return true;
   }
   function v7AdminReset(){
@@ -5325,8 +5372,8 @@
     v7BuildIndex(); v7RecomputeRoute(true);
     if (state.map) updateOverlay();
     v7AdminRefresh();
-    v7AdminStatus('↩️ 경로 그래프를 기본값(1차 추정 보행로)으로 되돌렸어요', false);
-    showToast('경로 그래프 초기화', 1500);
+    v7AdminStatus('↩️ 길을 처음 만든 기본값으로 되돌렸어요', false);
+    showToast('길을 원래대로 돌렸어요', 1500);
   }
   function v7RenderQrForCp(cpId){
     v7.qrSel = cpId || INDOOR_CHECKPOINTS[0].id;
@@ -5338,11 +5385,11 @@
     try { qrInfo = v7QR.draw(cv, url); } catch (e) { qrInfo = null; }
     if (cv) cv.dataset.cp = cp.id, cv.dataset.text = url, cv.dataset.qrSize = qrInfo ? String(qrInfo.size) : '0', cv.dataset.qrVersion = qrInfo ? String(qrInfo.version) : '0';
     const hint = $('#cpQrHint');
-    if (hint) hint.textContent = 'QR 내용: ' + url + ' — 스캔 한 번으로 이 체크포인트에서 실내 안내가 바로 시작됩니다.';
+    if (hint) hint.textContent = 'QR에 담긴 주소: ' + url + ' — 스캔 한 번으로 이 실내 위치에서 안내가 바로 시작돼요.';
   }
   function v7CopyQrLink(){
     const url = v7QrUrl(v7.qrSel || INDOOR_CHECKPOINTS[0].id);
-    const done = ok => v7AdminStatus(ok ? '📋 체크포인트 QR 링크를 복사했어요' : '복사가 막혀 있어요 · 링크를 길게 눌러 복사해 주세요', !ok);
+    const done = ok => v7AdminStatus(ok ? '📋 실내 위치 QR 링크를 복사했어요' : '자동 복사가 안 됐어요 · 주소를 길게 눌러 복사해 주세요', !ok);
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(true)).catch(() => done(false));
     else done(false);
     window.__wf7LastCopied = url;
@@ -5354,7 +5401,7 @@
       a.href = cv.toDataURL('image/png'); a.download = 'wayfinder-qr-' + (v7.qrSel || 'cp') + '.png';
       document.body.appendChild(a); a.click(); a.remove();
       v7AdminStatus('⬇️ QR 이미지 저장 · wayfinder-qr-' + (v7.qrSel || 'cp') + '.png', false);
-    } catch (e) { v7AdminStatus('QR 이미지를 저장할 수 없어요', true); }
+    } catch (e) { v7AdminStatus('QR 그림을 저장할 수 없어요', true); }
   }
 
   function v7BootFromUrl(){
